@@ -1,0 +1,1743 @@
+{
+ "source": "https://github.com/PRIDE-Archive/px-submission-tool/releases/download/v2.11.7/px-submission-tool-2.11.7.zip",
+ "tool_version": "2.11.7",
+ "extracted": "2026-10-29",
+ "format": "cv label, accession, name written to submission.px, label shown in the tool",
+ "lists": {
+  "celltype": [
+   [
+    "CL",
+    "CL:0000236",
+    "B cell",
+    "B cell"
+   ],
+   [
+    "CL",
+    "CL:0000081",
+    "blood cell",
+    "Blood cell"
+   ],
+   [
+    "CL",
+    "CL:0000451",
+    "dendritic cell",
+    "Dendritic cell"
+   ],
+   [
+    "CL",
+    "CL:0000415",
+    "diploid cell",
+    "Diploid cell"
+   ],
+   [
+    "CL",
+    "CL:0000007",
+    "early embryonic cell",
+    "Early embryonic cell"
+   ],
+   [
+    "CL",
+    "CL:0000211",
+    "electrically active cell",
+    "Electrically active cell"
+   ],
+   [
+    "CL",
+    "CL:0002322",
+    "embryonic stem cell",
+    "Embryonic stem cell"
+   ],
+   [
+    "CL",
+    "CL:0000066",
+    "epithelial cell",
+    "Epithelial cell"
+   ],
+   [
+    "CL",
+    "CL:0000232",
+    "erythrocyte",
+    "Erythrocyte"
+   ],
+   [
+    "CL",
+    "CL:0000057",
+    "fibroblast",
+    "Fibroblast"
+   ],
+   [
+    "CL",
+    "CL:0000182",
+    "hepatocyte",
+    "Hepatocyte"
+   ],
+   [
+    "CL",
+    "CL:0000312",
+    "keratinocyte",
+    "Keratinocyte"
+   ],
+   [
+    "CL",
+    "CL:0000738",
+    "leukocyte",
+    "Leukocyte"
+   ],
+   [
+    "CL",
+    "CL:0000235",
+    "macrophage",
+    "Macrophage"
+   ],
+   [
+    "CL",
+    "CL:0000148",
+    "melanocyte",
+    "Melanocyte"
+   ],
+   [
+    "CL",
+    "CL:0000576",
+    "monocyte",
+    "Monocyte"
+   ],
+   [
+    "CL",
+    "CL:0000048",
+    "multi fate stem cell",
+    "Multi fate stem cell"
+   ],
+   [
+    "CL",
+    "CL:0000775",
+    "neutrophil",
+    "Neutrophil"
+   ],
+   [
+    "CL",
+    "CL:0000023",
+    "oocyte",
+    "Oocyte"
+   ],
+   [
+    "CL",
+    "CL:0000002",
+    "permanent cell line cell",
+    "Permanent cell line cell"
+   ],
+   [
+    "CL",
+    "CL:0000628",
+    "photosynthetic cell",
+    "Photosynthetic cell"
+   ],
+   [
+    "CL",
+    "CL:0000610",
+    "plant cell",
+    "Plant cell"
+   ],
+   [
+    "CL",
+    "CL:0000233",
+    "platelet",
+    "Platelet"
+   ],
+   [
+    "CL",
+    "CL:0000019",
+    "sperm",
+    "Sperm"
+   ],
+   [
+    "CL",
+    "CL:0000034",
+    "stem cell",
+    "Stem cell"
+   ],
+   [
+    "CL",
+    "CL:0000084",
+    "T cell",
+    "T cell"
+   ]
+  ],
+  "disease": [
+   [
+    "DOID",
+    "DOID:12603",
+    "acute leukemia",
+    "Acute leukemia"
+   ],
+   [
+    "DOID",
+    "DOID:5928",
+    "autosomal recessive polycystic kidney",
+    "Autosomal recessive polycystic kidney"
+   ],
+   [
+    "DOID",
+    "DOID:4492",
+    "avian influenza",
+    "Avian influenza"
+   ],
+   [
+    "DOID",
+    "DOID:1319",
+    "brain cancer",
+    "Brain cancer"
+   ],
+   [
+    "DOID",
+    "DOID:3073",
+    "brain glioblastoma multiforme",
+    "Brain glioblastoma multiforme"
+   ],
+   [
+    "DOID",
+    "DOID:1612",
+    "breast cancer",
+    "Breast cancer"
+   ],
+   [
+    "DOID",
+    "DOID:9983",
+    "bronchitis",
+    "Bronchitis"
+   ],
+   [
+    "DOID",
+    "DOID:1287",
+    "cardiovascular system disease",
+    "Cardiovascular system disease"
+   ],
+   [
+    "DOID",
+    "DOID:2893",
+    "cervix carcinoma",
+    "Cervix carcinoma"
+   ],
+   [
+    "DOID",
+    "DOID:4947",
+    "cholangiocarcinoma",
+    "Cholangiocarcinoma"
+   ],
+   [
+    "DOID",
+    "DOID:219",
+    "colon cancer",
+    "Colon cancer"
+   ],
+   [
+    "DOID",
+    "DOID:0000018",
+    "disease free",
+    "Disease free"
+   ],
+   [
+    "DOID",
+    "DOID:3068",
+    "glioblastoma",
+    "Glioblastoma"
+   ],
+   [
+    "DOID",
+    "DOID:12858",
+    "Huntington's disease",
+    "Huntington's disease"
+   ],
+   [
+    "DOID",
+    "DOID:8469",
+    "influenza",
+    "Influenza"
+   ],
+   [
+    "DOID",
+    "DOID:8446",
+    "intussusception",
+    "Intussusception"
+   ],
+   [
+    "DOID",
+    "DOID:3005",
+    "invasive ductal carcinoma",
+    "Invasive ductal carcinoma"
+   ],
+   [
+    "DOID",
+    "DOID:3394",
+    "ischemic heart disease",
+    "Ischemic heart disease"
+   ],
+   [
+    "DOID",
+    "DOID:0060058",
+    "lymphoma",
+    "Lymphoma"
+   ],
+   [
+    "DOID",
+    "DOID:8675",
+    "lymphosarcoma",
+    "Lymphosarcoma"
+   ],
+   [
+    "DOID",
+    "DOID:12379",
+    "mixed disorder as reaction to stress",
+    "Mixed disorder as reaction to stress"
+   ],
+   [
+    "DOID",
+    "DOID:769",
+    "neuroblastoma",
+    "Neuroblastoma"
+   ],
+   [
+    "DOID",
+    "DOID:2144",
+    "ovarian cancer",
+    "Ovarian cancer"
+   ],
+   [
+    "DOID",
+    "DOID:14330",
+    "Parkinson's disease",
+    "Parkinson's disease"
+   ],
+   [
+    "DOID",
+    "DOID:14067",
+    "Plasmodium falciparum malaria",
+    "Plasmodium falciparum malaria"
+   ],
+   [
+    "DOID",
+    "DOID:2526",
+    "prostate adenocarcinoma",
+    "Prostate adenocarcinoma"
+   ],
+   [
+    "DOID",
+    "DOID:5410",
+    "pulmonary neuroendocrine tumor",
+    "Pulmonary neuroendocrine tumor"
+   ],
+   [
+    "DOID",
+    "DOID:11100",
+    "Q fever",
+    "Q fever"
+   ],
+   [
+    "DOID",
+    "DOID:2945",
+    "severe acute respiratory syndrome",
+    "Severe acute respiratory syndrome"
+   ],
+   [
+    "DOID",
+    "DOID:12894",
+    "Sjogren's syndrome",
+    "Sjogren's syndrome"
+   ],
+   [
+    "DOID",
+    "DOID:6983",
+    "stage IV colorectal cancer",
+    "Stage IV colorectal cancer"
+   ],
+   [
+    "DOID",
+    "DOID:0050211",
+    "swine influenza",
+    "Swine influenza"
+   ],
+   [
+    "DOID",
+    "DOID:13481",
+    "thanatophoric dysplasia",
+    "Thanatophoric dysplasia"
+   ],
+   [
+    "DOID",
+    "DOID:101112",
+    "Trypanosomiasis, African",
+    "Trypanosomiasis, African"
+   ],
+   [
+    "DOID",
+    "DOID:9352",
+    "type 2 diabetes mellitus",
+    "Type 2 diabetes mellitus"
+   ],
+   [
+    "DOID",
+    "DOID:10429",
+    "Wounds and Injuries",
+    "Wounds and Injuries"
+   ]
+  ],
+  "instrument": [
+   [
+    "MS",
+    "MS:1000447",
+    "LTQ",
+    "Thermo Finnigan LTQ"
+   ],
+   [
+    "MS",
+    "MS:1002523",
+    "Q Exactive HF",
+    "Q Exactive HF"
+   ],
+   [
+    "MS",
+    "MS:1000449",
+    "LTQ Orbitrap",
+    "Thermo Finnigan LTQ Orbitrap"
+   ],
+   [
+    "MS",
+    "MS:1000448",
+    "LTQ FT",
+    "Thermo Finnigan LTQ FT"
+   ],
+   [
+    "MS",
+    "MS:1001742",
+    "LTQ Orbitrap Velos",
+    "Thermo Finnigan LTQ Orbitrap Velos"
+   ],
+   [
+    "MS",
+    "MS:1000168",
+    "LCQ Classic",
+    "Thermo Finnigan LCQ Classic"
+   ],
+   [
+    "MS",
+    "MS:1001910",
+    "LTQ Orbitrap Elite",
+    "Thermo Scientific  LTQ Orbitrap Elite"
+   ],
+   [
+    "MS",
+    "MS:1001911",
+    "Q Exactive",
+    "Thermo Scientific Q Exactive"
+   ],
+   [
+    "MS",
+    "MS:1000140",
+    "4700 Proteomics Analyzer",
+    "AB SCIEX 4700 Proteomics Analyzer"
+   ],
+   [
+    "MS",
+    "MS:1000658",
+    "4800 Proteomics Analyzer",
+    "AB SCIEX 4800 Proteomics Analyzer"
+   ],
+   [
+    "MS",
+    "MS:1000932",
+    "TripleTOF 5600",
+    "AB SCIEX TripleTOF 5600"
+   ],
+   [
+    "MS",
+    "MS:1000190",
+    "QSTAR",
+    "AB SCIEX QSTAR"
+   ],
+   [
+    "MS",
+    "MS:1000187",
+    "Q TRAP",
+    "AB SCIEX Q TRAP"
+   ],
+   [
+    "MS",
+    "MS:1001555",
+    "autoflex",
+    "Bruker Daltonics' autoflex"
+   ],
+   [
+    "MS",
+    "MS:1000201",
+    "ultraflex",
+    "Bruker Daltonics' ultraflex"
+   ],
+   [
+    "MS",
+    "MS:1001541",
+    "maXis",
+    "Bruker Daltonics' maXis"
+   ],
+   [
+    "MS",
+    "MS:1000477",
+    "6410 Triple Quadrupole LC/MS",
+    "Agilent 6410 Triple Quadrupole LC/MS"
+   ],
+   [
+    "MS",
+    "MS:1000677",
+    "6520 Quadrupole Time-of-Flight LC/MS",
+    "Agilent 6520 Quadrupole Time-of-Flight LC/MS"
+   ],
+   [
+    "MS",
+    "MS:1000476",
+    "6340 Ion Trap LC/MS",
+    "Agilent 6340 Ion Trap LC/MS"
+   ],
+   [
+    "MS",
+    "MS:1000675",
+    "6220 Time-of-Flight LC/MS",
+    "Agilent 6220 Time-of-Flight LC/MS"
+   ],
+   [
+    "MS",
+    "MS:1001776",
+    "MALDI Synapt MS",
+    "Waters MALDI Synapt"
+   ],
+   [
+    "MS",
+    "MS:1001782",
+    "Synapt MS",
+    "Waters Synapt"
+   ],
+   [
+    "MS",
+    "MS:1000189",
+    "Q-Tof Ultima",
+    "Waters Q-Tof Ultima"
+   ],
+   [
+    "MS",
+    "MS:1002416",
+    "Orbitrap Fusion",
+    "Thermo Scientific Orbitrap Fusion"
+   ],
+   [
+    "MS",
+    "MS:1002732",
+    "Orbitrap Fusion Lumos",
+    "Thermo Scientific Orbitrap Fusion Lumos"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000640",
+    "SomaScan assay v4.0",
+    "SomaScan assay v4.0"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000641",
+    "SomaScan assay v4.1",
+    "SomaScan assay v4.1"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000654",
+    "Olink instrument model",
+    "Olink instrument model"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000655",
+    "Olink Target 96",
+    "Olink Target 96"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000656",
+    "Olink Explore 1536",
+    "Olink Target 1536"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000657",
+    "Olink Explore 3072/384",
+    "Olink Target 3072/384"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000658",
+    "Olink Explore 384",
+    "Olink Target 384"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000671",
+    "Olink Explore",
+    "Olink Explore"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000672",
+    "Olink Target",
+    "Olink Target"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000673",
+    "Olink Explore HT",
+    "Olink Explore HT"
+   ]
+  ],
+  "modification": [
+   [
+    "PRIDE",
+    "PRIDE:0000398",
+    "No PTMs are included in the dataset",
+    "No PTMs"
+   ],
+   [
+    "MOD",
+    "MOD:00394",
+    "acetylated residue",
+    "Acetylation"
+   ],
+   [
+    "MOD",
+    "MOD:00674",
+    "amidated residue",
+    "Amidation"
+   ],
+   [
+    "MOD",
+    "MOD:01885",
+    "biotinylated residue",
+    "Biotinylation"
+   ],
+   [
+    "MOD",
+    "MOD:00696",
+    "phosphorylated residue",
+    "Phosphorylation"
+   ],
+   [
+    "MOD",
+    "MOD:00397",
+    "iodoacetamide derivatized residue",
+    "Carbamidomethyl"
+   ],
+   [
+    "MOD",
+    "MOD:00398",
+    "carbamoylated residue",
+    "Carbamylation"
+   ],
+   [
+    "MOD",
+    "MOD:00399",
+    "iodoacetic acid derivatized residue",
+    "Carboxymethyl"
+   ],
+   [
+    "MOD",
+    "MOD:00400",
+    "deamidated residue",
+    "Deamidation"
+   ],
+   [
+    "MOD",
+    "MOD:00403",
+    "homoserine",
+    "Homoserine"
+   ],
+   [
+    "MOD",
+    "MOD:00404",
+    "homoserine lactone",
+    "Homoserine lactone"
+   ],
+   [
+    "MOD",
+    "MOD:00410",
+    "S-(N-isopropylcarboxamidomethyl)-L-cysteine",
+    "NIPCAM(C)"
+   ],
+   [
+    "MOD",
+    "MOD:00704",
+    "dehydrated residue",
+    "Dehydratation"
+   ],
+   [
+    "MOD",
+    "MOD:00417",
+    "S-carboxamidoethyl-L-cysteine",
+    "Propionamide(C)"
+   ],
+   [
+    "MOD",
+    "MOD:00419",
+    "(R)-5-oxo-1,4-tetrahydrothiazine-3-carboxylic acid",
+    "Pyro-carbamidomethyl"
+   ],
+   [
+    "MOD",
+    "MOD:00425",
+    "monohydroxylated residue",
+    "Oxidation"
+   ],
+   [
+    "MOD",
+    "MOD:01160",
+    "deaminated residue",
+    "Deamination"
+   ],
+   [
+    "MOD",
+    "MOD:01813",
+    "morpholine-2-acetylated residue",
+    "SMA"
+   ],
+   [
+    "MOD",
+    "MOD:00423",
+    "monosodium salt",
+    "Cation:Na"
+   ],
+   [
+    "MOD",
+    "MOD:00424",
+    "S-pyridylethyl-L-cysteine",
+    "Pyridylethyl"
+   ],
+   [
+    "MOD",
+    "MOD:00599",
+    "monomethylated residue",
+    "Monomethylation"
+   ],
+   [
+    "MOD",
+    "MOD:01153",
+    "methylthiolated residue",
+    "Methylthio"
+   ],
+   [
+    "MOD",
+    "MOD:00695",
+    "sulfated residue",
+    "Sulfo"
+   ],
+   [
+    "MOD",
+    "MOD:00127",
+    "N6-lipoyl-L-lysine",
+    "Lipoyl"
+   ],
+   [
+    "MOD",
+    "MOD:00437",
+    "farnesylated residue",
+    "Farnesylation"
+   ],
+   [
+    "MOD",
+    "MOD:00438",
+    "myristoylated residue",
+    "Myristoylation"
+   ],
+   [
+    "MOD",
+    "MOD:00128",
+    "N6-pyridoxal phosphate-L-lysine",
+    "Pyridoxal phosphate"
+   ],
+   [
+    "MOD",
+    "MOD:00440",
+    "palmitoylated residue",
+    "Palmitoylation"
+   ],
+   [
+    "MOD",
+    "MOD:00441",
+    "geranylgeranylated residue",
+    "Geranyl-geranyl"
+   ],
+   [
+    "MOD",
+    "MOD:00159",
+    "O-phosphopantetheine-L-serine",
+    "Phosphopantetheine"
+   ],
+   [
+    "MOD",
+    "MOD:00697",
+    "flavin modified residue",
+    "Flavin adenine dinucleotide"
+   ],
+   [
+    "MOD",
+    "MOD:00445",
+    "L-homoarginine",
+    "Guanidination"
+   ],
+   [
+    "MOD",
+    "MOD:00493",
+    "formylated residue",
+    "Formylation"
+   ],
+   [
+    "MOD",
+    "MOD:00405",
+    "Applied Biosystems original ICAT(TM) d8 modified cysteine",
+    "ICAT-D:2H(8)"
+   ],
+   [
+    "MOD",
+    "MOD:00406",
+    "Applied Biosystems original ICAT(TM) d0 modified cysteine",
+    "ICAT-D"
+   ],
+   [
+    "MOD",
+    "MOD:00480",
+    "Applied Biosystems cleavable ICAT(TM) light",
+    "ICAT-C"
+   ],
+   [
+    "MOD",
+    "MOD:00481",
+    "Applied Biosystems cleavable ICAT(TM) heavy",
+    "ICAT-C:13C(9)"
+   ],
+   [
+    "MOD",
+    "MOD:00544",
+    "6x(13)C labeled residue",
+    "13C(6) Silac label"
+   ],
+   [
+    "MOD",
+    "MOD:00546",
+    "(18)O label at both C-terminal oxygens",
+    "Label:18O(2)"
+   ],
+   [
+    "MOD",
+    "MOD:01152",
+    "carboxylated residue",
+    "Carboxylation"
+   ],
+   [
+    "MOD",
+    "MOD:00428",
+    "dihydroxylated residue",
+    "Dioxidation"
+   ],
+   [
+    "MOD",
+    "MOD:01499",
+    "iTRAQ4plex-116 reporter+balance reagent acylated residue",
+    "iTRAQ4plex"
+   ],
+   [
+    "MOD",
+    "MOD:01549",
+    "iTRAQ8plex-116 reporter+balance reagent acylated residue",
+    "iTRAQ8plex"
+   ],
+   [
+    "MOD",
+    "MOD:01720",
+    "TMT6plex-126 reporter+balance reagent acylated residue",
+    "TMT6plex"
+   ],
+   [
+    "MOD",
+    "MOD:00752",
+    "adenosine diphosphoribosyl (ADP-ribosyl) modified residue",
+    "ADP-ribosylation"
+   ]
+  ],
+  "msmethod": [
+   [
+    "PRIDE",
+    "PRIDE:0000427",
+    "Top-down proteomics",
+    "Top-down proteomics"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000428",
+    "Bottom-up proteomics",
+    "Bottom-up proteomics"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000627",
+    "Data-dependent acquisition",
+    "Data-dependent acquisition"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000450",
+    "Data-independent acquisition",
+    "Data-independent acquisition"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000430",
+    "Chemical cross-linking coupled with mass spectrometry proteomics",
+    "Crosslinking MS"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000447",
+    "SWATH MS",
+    "SWATH MS"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000451",
+    "MSE",
+    "MSE"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000452",
+    "HDMSE",
+    "HDMSE"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000453",
+    "PAcIFIC",
+    "PAcIFIC"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000454",
+    "All-ion fragmentation",
+    "All-ion fragmentation"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000650",
+    "diaPASEF",
+    "diaPASEF"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000433",
+    "Affinity purification coupled with mass spectrometry proteomics",
+    "Affinity purification (AP-MS)"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000311",
+    "SRM/MRM",
+    "SRM/MRM"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000512",
+    "RNA mass spectrometry",
+    "RNA mass spectrometry"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000636",
+    "SomaScan affinity proteomics",
+    "SomaScan affinity proteomics"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000637",
+    "Olink affinity proteomics",
+    "Olink affinity proteomics"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000647",
+    "Proteogenomics",
+    "Proteogenomics"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000648",
+    "Metaproteomics",
+    "Metaproteomics"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000649",
+    "Immunopeptidomics",
+    "Immunopeptidomics"
+   ],
+   [
+    "MS",
+    "MS:1002521",
+    "Mass spectrometry imaging",
+    "MS imaging"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000305",
+    "Gel-based experiment",
+    "Gel-based proteomics"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000665",
+    "Glycoproteomics",
+    "Glycoproteomics"
+   ]
+  ],
+  "projecttag": [],
+  "quantification": [
+   [
+    "PRIDE",
+    "PRIDE:0000318",
+    "18O",
+    "18O"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000320",
+    "AQUA",
+    "AQUA"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000319",
+    "ICAT",
+    "ICAT"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000321",
+    "ICPL",
+    "ICPL"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000315",
+    "SILAC",
+    "SILAC"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000314",
+    "TMT",
+    "TMT"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000313",
+    "iTRAQ",
+    "iTRAQ"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000323",
+    "TIC",
+    "TIC"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000322",
+    "emPAI",
+    "emPAI"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000435",
+    "Peptide counting",
+    "Peptide counting"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000436",
+    "Spectrum counting",
+    "Spectrum counting"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000437",
+    "Protein Abundance Index - PAI",
+    "Protein Abundance Index - PAI"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000438",
+    "Spectrum count/molecular weight",
+    "Spectrum count/molecular weight"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000439",
+    "Spectral Abundance Factor - SAF",
+    "Spectral Abundance Factor - SAF"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000440",
+    "Normalized Spectral Abundance Factor - NSAF",
+    "Normalized Spectral Abundance Factor - NSAF"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000441",
+    "APEX - Absolute Protein Expression",
+    "APEX - Absolute Protein Expression"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000513",
+    "Dimethyl Labeling",
+    "Dimethyl Labeling (DML)"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000653",
+    "NPX",
+    "NPX"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000652",
+    "Relative quantification",
+    "Relative quantification"
+   ],
+   [
+    "PRIDE",
+    "PRIDE:0000651",
+    "Absolute quantification",
+    "Absolute quantification"
+   ]
+  ],
+  "software": [
+   [
+    "MS",
+    "MS:1001583",
+    "MaxQuant",
+    "MaxQuant"
+   ],
+   [
+    "MS",
+    "MS:1001207",
+    "Mascot",
+    "Mascot"
+   ],
+   [
+    "MS",
+    "MS:1000650",
+    "Proteome Discoverer",
+    "Proteome Discoverer"
+   ],
+   [
+    "MS",
+    "MS:1003253",
+    "DIA-NN",
+    "DIA-NN"
+   ],
+   [
+    "MS",
+    "MS:1003429",
+    "FragPipe",
+    "FragPipe"
+   ],
+   [
+    "MS",
+    "MS:1001327",
+    "Spectronaut",
+    "Spectronaut"
+   ]
+  ],
+  "species": [
+   [
+    "NEWT",
+    "9606",
+    "Homo sapiens (Human)",
+    "Homo sapiens (Human)"
+   ],
+   [
+    "NEWT",
+    "10090",
+    "Mus musculus (Mouse)",
+    "Mus musculus (Mouse)"
+   ],
+   [
+    "NEWT",
+    "7029",
+    "Acyrthosiphon pisum (Pea aphid)",
+    "Acyrthosiphon pisum (Pea aphid)"
+   ],
+   [
+    "NEWT",
+    "7460",
+    "Apis mellifera (Honeybee)",
+    "Apis mellifera (Honeybee)"
+   ],
+   [
+    "NEWT",
+    "3702",
+    "Arabidopsis thaliana (Mouse-ear cress)",
+    "Arabidopsis thaliana (Mouse-ear cress)"
+   ],
+   [
+    "NEWT",
+    "3818",
+    "Arachis hypogaea (Peanut)",
+    "Arachis hypogaea (Peanut)"
+   ],
+   [
+    "NEWT",
+    "7091",
+    "Bombyx mori (Silk moth)",
+    "Bombyx mori (Silk moth)"
+   ],
+   [
+    "NEWT",
+    "9913",
+    "Bos taurus (Bovine)",
+    "Bos taurus (Bovine)"
+   ],
+   [
+    "NEWT",
+    "3708",
+    "Brassica napus (Rape)",
+    "Brassica napus (Rape)"
+   ],
+   [
+    "NEWT",
+    "3715",
+    "Brassica oleracea var. botrytis (Cauliflower)",
+    "Brassica oleracea var. botrytis (Cauliflower)"
+   ],
+   [
+    "NEWT",
+    "6239",
+    "Caenorhabditis elegans",
+    "Caenorhabditis elegans"
+   ],
+   [
+    "NEWT",
+    "5476",
+    "Candida albicans (Yeast)",
+    "Candida albicans (Yeast)"
+   ],
+   [
+    "NEWT",
+    "9534",
+    "Cercopithecus aethiops (Green monkey) (Grivet)",
+    "Cercopithecus aethiops (Green monkey) (Grivet)"
+   ],
+   [
+    "NEWT",
+    "3827",
+    "Cicer arietinum (Chickpea) (Garbanzo)",
+    "Cicer arietinum (Chickpea) (Garbanzo)"
+   ],
+   [
+    "NEWT",
+    "7955",
+    "Danio rerio (Zebrafish) (Brachydanio rerio)",
+    "Danio rerio (Zebrafish) (Brachydanio rerio)"
+   ],
+   [
+    "NEWT",
+    "44689",
+    "Dictyostelium discoideum (Slime mold)",
+    "Dictyostelium discoideum (Slime mold)"
+   ],
+   [
+    "NEWT",
+    "7227",
+    "Drosophila melanogaster (Fruit fly)",
+    "Drosophila melanogaster (Fruit fly)"
+   ],
+   [
+    "NEWT",
+    "1351",
+    "Enterococcus faecalis (Streptococcus faecalis)",
+    "Enterococcus faecalis (Streptococcus faecalis)"
+   ],
+   [
+    "NEWT",
+    "9796",
+    "Equus caballus (Horse)",
+    "Equus caballus (Horse)"
+   ],
+   [
+    "NEWT",
+    "562",
+    "Escherichia coli",
+    "Escherichia coli"
+   ],
+   [
+    "NEWT",
+    "8049",
+    "Gadus morhua (Atlantic cod)",
+    "Gadus morhua (Atlantic cod)"
+   ],
+   [
+    "NEWT",
+    "9031",
+    "Gallus gallus (Chicken)",
+    "Gallus gallus (Chicken)"
+   ],
+   [
+    "NEWT",
+    "2242",
+    "Halobacterium salinarium (Halobacterium halobium)",
+    "Halobacterium salinarium (Halobacterium halobium)"
+   ],
+   [
+    "NEWT",
+    "85963",
+    "Helicobacter pylori J99 (Campylobacter pylori J99)",
+    "Helicobacter pylori J99 (Campylobacter pylori J99)"
+   ],
+   [
+    "NEWT",
+    "7634",
+    "Heliocidaris erythrogramma (Sea urchin)",
+    "Heliocidaris erythrogramma (Sea urchin)"
+   ],
+   [
+    "NEWT",
+    "31646",
+    "Hepatitis C virus subtype 1a",
+    "Hepatitis C virus subtype 1a"
+   ],
+   [
+    "NEWT",
+    "4513",
+    "Hordeum vulgare (Barley)",
+    "Hordeum vulgare (Barley)"
+   ],
+   [
+    "NEWT",
+    "7998",
+    "Ictalurus punctatus (Channel catfish)",
+    "Ictalurus punctatus (Channel catfish)"
+   ],
+   [
+    "NEWT",
+    "9544",
+    "Macaca mulatta (Rhesus macaque)",
+    "Macaca mulatta (Rhesus macaque)"
+   ],
+   [
+    "NEWT",
+    "79698",
+    "Merluccius bilinearis (Silver hake)",
+    "Merluccius bilinearis (Silver hake)"
+   ],
+   [
+    "NEWT",
+    "10036",
+    "Mesocricetus auratus (Golden hamster)",
+    "Mesocricetus auratus (Golden hamster)"
+   ],
+   [
+    "NEWT",
+    "4097",
+    "Nicotiana tabacum (Common tobacco)",
+    "Nicotiana tabacum (Common tobacco)"
+   ],
+   [
+    "NEWT",
+    "4146",
+    "Olea europaea (Common olive)",
+    "Olea europaea (Common olive)"
+   ],
+   [
+    "NEWT",
+    "4530",
+    "Oryza sativa (Rice)",
+    "Oryza sativa (Rice)"
+   ],
+   [
+    "NEWT",
+    "9598",
+    "Pan troglodytes (Chimpanzee)",
+    "Pan troglodytes (Chimpanzee)"
+   ],
+   [
+    "NEWT",
+    "3347",
+    "Pinus radiata (Monterey pine)",
+    "Pinus radiata (Monterey pine)"
+   ],
+   [
+    "NEWT",
+    "3888",
+    "Pisum sativum (Garden pea)",
+    "Pisum sativum (Garden pea)"
+   ],
+   [
+    "NEWT",
+    "9600",
+    "Pongo pygmaeus (Bornean orangutan)",
+    "Pongo pygmaeus (Bornean orangutan)"
+   ],
+   [
+    "NEWT",
+    "10116",
+    "Rattus norvegicus (Rat)",
+    "Rattus norvegicus (Rat)"
+   ],
+   [
+    "NEWT",
+    "10117",
+    "Rattus rattus (Black rat)",
+    "Rattus rattus (Black rat)"
+   ],
+   [
+    "NEWT",
+    "3988",
+    "Ricinus communis (Castor bean)",
+    "Ricinus communis (Castor bean)"
+   ],
+   [
+    "NEWT",
+    "4932",
+    "Saccharomyces cerevisiae (Baker's yeast)",
+    "Saccharomyces cerevisiae (Baker's yeast)"
+   ],
+   [
+    "NEWT",
+    "4113",
+    "Solanum tuberosum (Potato)",
+    "Solanum tuberosum (Potato)"
+   ],
+   [
+    "NEWT",
+    "1280",
+    "Staphylococcus aureus",
+    "Staphylococcus aureus"
+   ],
+   [
+    "NEWT",
+    "8801",
+    "Struthio camelus (Ostrich)",
+    "Struthio camelus (Ostrich)"
+   ],
+   [
+    "NEWT",
+    "9825",
+    "Sus scrofa domesticus (domestic pig)",
+    "Sus scrofa domesticus (domestic pig)"
+   ],
+   [
+    "NEWT",
+    "59729",
+    "Taeniopygia guttata (Zebra finch) (Poephila guttata)",
+    "Taeniopygia guttata (Zebra finch) (Poephila guttata)"
+   ],
+   [
+    "NEWT",
+    "4565",
+    "Triticum aestivum (Wheat)",
+    "Triticum aestivum (Wheat)"
+   ],
+   [
+    "NEWT",
+    "5691",
+    "Trypanosoma brucei",
+    "Trypanosoma brucei"
+   ],
+   [
+    "NEWT",
+    "3915",
+    "Vigna mungo (Rice bean) (Black gram)",
+    "Vigna mungo (Rice bean) (Black gram)"
+   ],
+   [
+    "NEWT",
+    "29760",
+    "Vitis vinifera (Grape)",
+    "Vitis vinifera (Grape)"
+   ],
+   [
+    "NEWT",
+    "8355",
+    "Xenopus laevis (African clawed frog)",
+    "Xenopus laevis (African clawed frog)"
+   ],
+   [
+    "NEWT",
+    "4952",
+    "Yarrowia lipolytica (Candida lipolytica)",
+    "Yarrowia lipolytica (Candida lipolytica)"
+   ],
+   [
+    "NEWT",
+    "4577",
+    "Zea mays (Maize)",
+    "Zea mays (Maize)"
+   ]
+  ],
+  "tissue": [
+   [
+    "PRIDE",
+    "PRIDE:0000442",
+    "Tissue not applicable to dataset",
+    "Not applicable"
+   ],
+   [
+    "BTO",
+    "BTO:0000121",
+    "bile",
+    "Bile"
+   ],
+   [
+    "BTO",
+    "BTO:0000089",
+    "blood",
+    "Blood"
+   ],
+   [
+    "BTO",
+    "BTO:0000131",
+    "blood plasma",
+    "Blood plasma"
+   ],
+   [
+    "BTO",
+    "BTO:0000132",
+    "blood platelet",
+    "Blood platelet"
+   ],
+   [
+    "BTO",
+    "BTO:0000133",
+    "blood serum",
+    "Blood serum"
+   ],
+   [
+    "BTO",
+    "BTO:0000141",
+    "bone marrow",
+    "Bone marrow"
+   ],
+   [
+    "BTO",
+    "BTO:0000142",
+    "brain",
+    "Brain"
+   ],
+   [
+    "BTO",
+    "BTO:0000214",
+    "cell culture",
+    "Cell culture"
+   ],
+   [
+    "BTO",
+    "BTO:0000221",
+    "cell suspension culture",
+    "Cell suspension culture"
+   ],
+   [
+    "BTO",
+    "BTO:0000237",
+    "cerebrospinal fluid",
+    "Cerebrospinal fluid"
+   ],
+   [
+    "BTO",
+    "BTO:0000269",
+    "colon",
+    "Colon"
+   ],
+   [
+    "BTO",
+    "BTO:0000300",
+    "cotyledon",
+    "Cotyledon"
+   ],
+   [
+    "BTO",
+    "BTO:0002042",
+    "dendritic cell",
+    "Dendritic cell"
+   ],
+   [
+    "BTO",
+    "BTO:0000369",
+    "egg",
+    "Egg"
+   ],
+   [
+    "BTO",
+    "BTO:0000379",
+    "embryo",
+    "Embryo"
+   ],
+   [
+    "BTO",
+    "BTO:0000390",
+    "endosperm",
+    "Endosperm"
+   ],
+   [
+    "BTO",
+    "BTO:0000424",
+    "erythrocyte",
+    "Erythrocyte"
+   ],
+   [
+    "BTO",
+    "BTO:0000469",
+    "flower",
+    "Flower"
+   ],
+   [
+    "BTO",
+    "BTO:0000470",
+    "flower bud",
+    "Flower bud"
+   ],
+   [
+    "BTO",
+    "BTO:0000562",
+    "heart",
+    "Heart"
+   ],
+   [
+    "BTO",
+    "BTO:0000567",
+    "HeLa cell",
+    "HeLa cell"
+   ],
+   [
+    "BTO",
+    "BTO:0000661",
+    "JURKAT cell",
+    "JURKAT cell"
+   ],
+   [
+    "BTO",
+    "BTO:0000671",
+    "kidney",
+    "Kidney"
+   ],
+   [
+    "BTO",
+    "BTO:0000713",
+    "leaf",
+    "Leaf"
+   ],
+   [
+    "BTO",
+    "BTO:0000759",
+    "liver",
+    "Liver"
+   ],
+   [
+    "BTO",
+    "BTO:0000763",
+    "lung",
+    "Lung"
+   ],
+   [
+    "BTO",
+    "BTO:0000784",
+    "lymph node",
+    "Lymph node"
+   ],
+   [
+    "BTO",
+    "BTO:0001656",
+    "nerve cord",
+    "Nerve cord"
+   ],
+   [
+    "BTO",
+    "BTO:0000964",
+    "oocyte",
+    "Oocyte"
+   ],
+   [
+    "BTO",
+    "BTO:0001078",
+    "placenta",
+    "Placenta"
+   ],
+   [
+    "BTO",
+    "BTO:0001097",
+    "pollen",
+    "Pollen"
+   ],
+   [
+    "BTO",
+    "BTO:0001413",
+    "primary cell",
+    "Primary cell"
+   ],
+   [
+    "BTO",
+    "BTO:0001188",
+    "root",
+    "Root"
+   ],
+   [
+    "BTO",
+    "BTO:0001201",
+    "rosette",
+    "Rosette"
+   ],
+   [
+    "BTO",
+    "BTO:0001202",
+    "saliva",
+    "Saliva"
+   ],
+   [
+    "BTO",
+    "BTO:0001243",
+    "shoot",
+    "Shoot"
+   ],
+   [
+    "BTO",
+    "BTO:0001253",
+    "skin",
+    "Skin"
+   ],
+   [
+    "BTO",
+    "BTO:0001281",
+    "spleen",
+    "Spleen"
+   ],
+   [
+    "BTO",
+    "BTO:0001363",
+    "testis",
+    "Testis"
+   ],
+   [
+    "BTO",
+    "BTO:0001419",
+    "urine",
+    "Urine"
+   ],
+   [
+    "BTO",
+    "BTO:0001489",
+    "whole body",
+    "Whole body"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,5 @@
+#!/bin/bash
+# PRIDE Packager — double-click launcher. All logic lives in Resources/app/launch.sh (code is inside the app, so
+# macOS privacy protection on ~/Documents does not block it).
+APP_DIR="$(cd "$(dirname "$0")/../Resources/app" && pwd)"
+MODE=gui exec /bin/bash "$APP_DIR/launch.sh"

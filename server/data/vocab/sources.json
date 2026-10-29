@@ -1,0 +1,64 @@
+{
+ "instrument": {
+  "psi-ms": "4.2.12",
+  "url": "https://raw.githubusercontent.com/HUPO-PSI/psi-ms-CV/master/psi-ms.obo",
+  "downloaded": "2026-10-29",
+  "count": 512
+ },
+ "modification": {
+  "unimod": "schema 2.0, latest record 2026-02-17 11:36:21",
+  "psi-mod": "1.039.0",
+  "url": [
+   "https://www.unimod.org/xml/unimod.xml",
+   "https://raw.githubusercontent.com/HUPO-PSI/psi-mod-CV/master/PSI-MOD.obo"
+  ],
+  "downloaded": "2026-10-29",
+  "count": 3532
+ },
+ "experiment_type": {
+  "pride_cv": "releases/2026-10-26",
+  "url": "https://raw.githubusercontent.com/PRIDE-Archive/pride-ontology/master/pride_cv.obo",
+  "downloaded": "2026-10-29",
+  "count": 35
+ },
+ "quantification": {
+  "pride_cv": "releases/2026-10-26",
+  "url": "https://raw.githubusercontent.com/PRIDE-Archive/pride-ontology/master/pride_cv.obo",
+  "downloaded": "2026-10-29",
+  "count": 52
+ },
+ "tissue": {
+  "bto": "releases/2021-10-26",
+  "url": "http://purl.obolibrary.org/obo/bto.obo",
+  "downloaded": "2026-10-29",
+  "count": 6512
+ },
+ "cell_type": {
+  "cl": "cl/releases/2026-06-08/cl-basic.owl",
+  "url": "http://purl.obolibrary.org/obo/cl/cl-basic.obo",
+  "downloaded": "2026-10-29",
+  "count": 3338
+ },
+ "disease": {
+  "doid": "releases/2026-09-30/doid.obo",
+  "url": "http://purl.obolibrary.org/obo/doid.obo",
+  "downloaded": "2026-10-29",
+  "count": 12347
+ },
+ "px_tool": {
+  "version": "2.11.7",
+  "url": "https://github.com/PRIDE-Archive/px-submission-tool/releases/download/v2.11.7/px-submission-tool-2.11.7.zip",
+  "extracted": "2026-10-29"
+ },
+ "species": {
+  "uniprot_release": "2026_03",
+  "url": [
+   "https://rest.uniprot.org/taxonomy/search",
+   "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+   "https://rest.uniprot.org/uniprotkb/stream?query=reviewed:true&fields=organism_id&format=tsv",
+   "https://www.ebi.ac.uk/pride/ws/archive/v3/facet/projects?facetPageSize=3000"
+  ],
+  "downloaded": "2026-10-29",
+  "count": 2587
+ }
+}

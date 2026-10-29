@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRIDE Packager</title>
+<meta name="author" content="Paul H. Kim, Ph.D.">
+<script>
+/* Light | Dark before first paint (no flash). Default: light. */
+(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})();
+</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b5cad'/><path d='M8 23V12M12 23V7M16 23V15M20 23V10M24 23V17' stroke='white' stroke-width='2.2' stroke-linecap='round'/><path d='M6 25.5h20' stroke='%23ffd479' stroke-width='1.6' stroke-linecap='round'/></svg>">
+<style>
+:root{
+  --bg:#f4f5f8; --bg2:#e9ecf2; --panel:rgba(255,255,255,.86); --panel-solid:#ffffff; --panel2:#f7f8fb;
+  --ink:#111827; --ink2:#374151; --muted:#57606f; --line:#dde1e8; --line2:#eceef3;
+  --accent:#0b5cad; --accent2:#2f7fd8; --accent-soft:#e3eefb; --accent-ink:#ffffff;
+  --ok:#137a43; --ok-soft:#e2f4ea; --warn:#9a4a00; --warn-soft:#fdf1e1; --bad:#b4232c; --bad-soft:#fde8ea;
+  --info:#3a4fb0; --info-soft:#e8ecfb; --shadow:0 1px 2px rgba(16,24,40,.05),0 12px 32px -16px rgba(16,24,40,.18);
+  --field-a:rgba(11,92,173,.10); --field-b:rgba(19,122,67,.08);
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,monospace; --r:14px;
+}
+:root[data-theme="dark"]{
+  --bg:#0a1016; --bg2:#101a22; --panel:rgba(18,28,37,.88); --panel-solid:#121c25; --panel2:#16232e;
+  --ink:#e6edf3; --ink2:#bccad5; --muted:#8fa1ae; --line:#24343f; --line2:#1b2a34;
+  --accent:#5aa9ff; --accent2:#8cc4ff; --accent-soft:#132c45; --accent-ink:#04121f;
+  --ok:#4cd38a; --ok-soft:#10301f; --warn:#f2b45e; --warn-soft:#34260f; --bad:#ff7d86; --bad-soft:#3a1519;
+  --info:#9db0ff; --info-soft:#1a2244; --shadow:0 1px 2px rgba(0,0,0,.35),0 14px 34px -16px rgba(0,0,0,.65);
+  --field-a:rgba(90,169,255,.16); --field-b:rgba(76,211,138,.10);
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono)}
+#field{position:fixed;inset:0;z-index:0;pointer-events:none}
+.app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+
+/* top bar */
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:10px 22px;
+ background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+.brand b{font-size:16px;font-weight:650;letter-spacing:-.01em;display:block;line-height:1.1}
+.brand small{display:block;font-size:10.5px;color:var(--muted)}
+.steps{display:flex;gap:2px;flex:1;justify-content:center;flex-wrap:wrap}
+.steps button{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;font-size:13px;font-weight:550;color:var(--ink2);white-space:nowrap}
+.steps button:hover{background:var(--bg2)}
+.steps button.on{background:var(--accent);color:var(--accent-ink)}
+.steps button:disabled{opacity:.4;cursor:default;background:none}
+.steps .dot{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:700;background:var(--bg2);color:var(--muted)}
+.steps button.on .dot{background:rgba(255,255,255,.25);color:inherit}
+.steps .dot.done{background:var(--ok);color:#fff}
+.steps .dot.need{background:var(--warn);color:#fff}
+.tright{display:flex;align-items:center;gap:8px;flex:none}
+.themesw{display:inline-flex;padding:3px;gap:2px;border-radius:99px;background:var(--bg2);border:1px solid var(--line)}
+.themesw button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:550;color:var(--ink2)}
+.themesw button svg{width:13px;height:13px}
+.themesw button[aria-checked="true"]{background:var(--panel-solid);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.14)}
+@media (max-width:1100px){header.top{flex-wrap:wrap}.steps{order:3;flex-basis:100%;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap}}
+
+/* common */
+main{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:26px 22px 80px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 15px;border-radius:99px;border:1px solid var(--line);background:var(--panel-solid);font-weight:550;font-size:13.5px;cursor:pointer;color:var(--ink);text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:var(--bg2)}
+.btn.sm{height:28px;padding:0 11px;font-size:12.5px}
+.btn.lg{height:42px;padding:0 22px;font-size:15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card.pad{padding:20px 22px}
+h1{font-size:30px;letter-spacing:-.025em;margin:0 0 6px;font-weight:700}
+h2{font-size:20px;letter-spacing:-.015em;margin:0 0 4px;font-weight:650}
+h3{font-size:15px;margin:0 0 4px;font-weight:650}
+.lede{color:var(--muted);margin:0 0 18px;max-width:78ch}
+.kicker{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+.hint{font-size:12.5px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--bg2);color:var(--ink2);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}.pill.info{background:var(--info-soft);color:var(--info)}.pill.acc{background:var(--accent-soft);color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:90;font-size:13px;max-width:80vw}
+input[type=text],input[type=email],input[type=number],select,textarea{border:1px solid var(--line);background:var(--panel-solid);border-radius:10px;padding:8px 11px;font-size:13.5px;width:100%}
+textarea{min-height:110px;resize:vertical;line-height:1.45}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+label.f .cnt{font-weight:500;color:var(--muted);font-size:11.5px}
+label.f .cnt.bad{color:var(--bad)}
+.req::after{content:" *";color:var(--bad)}
+
+/* home */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start;margin-top:10px}
+@media (max-width:900px){.hero{grid-template-columns:1fr}}
+.hero h1{font-size:44px;line-height:1.05}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.need{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.need li{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;font-size:13.5px}
+.need li i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-style:normal;font-weight:700;font-size:12px}
+.projects .pr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+.projects .pr:hover{background:var(--bg2);border-color:var(--line)}
+.projects .pr b{flex:1;font-weight:600}
+
+/* drop + files */
+.drop{border:2px dashed var(--line);border-radius:18px;padding:26px;text-align:center;background:var(--panel2);transition:.15s}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop b{display:block;font-size:16px;margin:8px 0 2px}
+.ftable{width:100%;border-collapse:collapse;font-size:13px}
+.ftable th{text-align:left;font-size:11px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:8px 8px;border-bottom:1px solid var(--line)}
+.ftable td{padding:7px 8px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.ftable tr.off td{opacity:.45}
+.ftable td.nm{font-family:var(--mono);font-size:12px;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ftable td select{width:auto;padding:4px 8px;font-size:12px;border-radius:8px}
+.ftable .tgt{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.typehead td{background:var(--panel2);font-weight:650;font-size:12.5px;padding-top:12px}
+.typebar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+
+/* plan + checks */
+.stype{display:flex;gap:16px;align-items:center}
+.stype .badge{font:700 20px var(--sans);padding:10px 18px;border-radius:14px;letter-spacing:.02em}
+.badge.COMPLETE{background:var(--ok-soft);color:var(--ok)}.badge.PARTIAL{background:var(--info-soft);color:var(--info)}.badge.NOTREADY{background:var(--warn-soft);color:var(--warn)}
+.act{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.act.rec{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent-soft) 55%,var(--panel2))}
+.act p{margin:2px 0 0;font-size:13px;color:var(--ink2)}
+.checks{display:flex;flex-direction:column;gap:6px}
+.chk{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--panel2);font-size:13.5px}
+.chk i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;color:#fff}
+.chk.ok i{background:var(--ok)}.chk.block i{background:var(--bad)}.chk.warn i{background:var(--warn)}.chk.info i{background:var(--info)}
+.jobbar{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.prog{height:6px;border-radius:99px;background:var(--bg2);overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s}
+.choice{display:flex;gap:10px;flex-wrap:wrap}
+.choice label{flex:1;min-width:240px;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;cursor:pointer;background:var(--panel-solid)}
+.choice label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.choice small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+
+/* describe */
+.sec{margin-top:18px}
+.sec>h3{display:flex;align-items:center;gap:8px}
+.cv{position:relative}
+.cv .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.cv .chip{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:3px 6px 3px 11px;font-size:12.5px;font-weight:550}
+.cv .chip small{font-family:var(--mono);opacity:.75;font-size:10.5px}
+.cv .chip button{all:unset;cursor:pointer;width:18px;height:18px;border-radius:50%;display:grid;place-items:center}
+.cv .chip button:hover{background:rgba(0,0,0,.12)}
+.cv .menu{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--panel-solid);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);z-index:30;max-height:290px;overflow:auto}
+.cv .menu div{padding:7px 11px;cursor:pointer;font-size:13px;display:flex;justify-content:space-between;gap:10px}
+.cv .menu div:hover,.cv .menu div.hl{background:var(--accent-soft)}
+.cv .menu small{font-family:var(--mono);color:var(--muted);font-size:11px}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.sugg button{all:unset;cursor:pointer;font-size:12px;padding:3px 10px;border-radius:99px;border:1px dashed var(--accent);color:var(--accent)}
+.sugg button:hover{background:var(--accent-soft)}
+
+/* samples */
+.stable{width:100%;border-collapse:collapse;font-size:12.5px}
+.stable th{font-size:11px;text-align:left;color:var(--muted);padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.stable td{padding:4px;border-bottom:1px solid var(--line2)}
+.stable td input{padding:5px 8px;font-size:12.5px;border-radius:8px;min-width:90px}
+.stable td.fn{font-family:var(--mono);font-size:11.5px;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+pre.px{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font:11.5px/1.5 var(--mono);max-height:340px;overflow:auto;white-space:pre}
+
+/* modal / browser */
+.modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(10,16,22,.45);padding:16px}
+.modal .box{background:var(--panel-solid);border:1px solid var(--line);border-radius:18px;width:min(780px,100%);max-height:88vh;display:flex;flex-direction:column;gap:10px;padding:18px;box-shadow:var(--shadow)}
+.fb .list{border:1px solid var(--line);border-radius:12px;overflow:auto;min-height:280px;max-height:52vh;background:var(--panel2)}
+.fb .it{display:grid;grid-template-columns:22px 22px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line2);cursor:pointer;font-size:13px}
+.fb .it:hover{background:var(--panel-solid)}
+.fb .it .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fb .it .ty{font-size:11px;color:var(--accent);font-weight:600}
+.fb .roots{display:flex;gap:5px;flex-wrap:wrap}
+.fb .roots button{all:unset;cursor:pointer;font-size:12px;padding:3px 10px;border-radius:99px;border:1px solid var(--line)}
+.success{display:flex;gap:18px;align-items:center}
+.success .big{width:64px;height:64px;border-radius:50%;background:var(--ok);display:grid;place-items:center;color:#fff;font-size:34px;flex:none}
+ol.howto{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="app">
+<header class="top">
+  <a class="brand" href="#" id="homeLink">
+    <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M8 23V12M12 23V7M16 23V15M20 23V10M24 23V17" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linecap="round"/><path d="M6 25.5h20" stroke="#ffd479" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <span><b>PRIDE Packager</b><small>created by Paul H. Kim, Ph.D. · <span id="ver"></span></small></span>
+  </a>
+  <nav class="steps" id="steps" aria-label="Steps"></nav>
+  <div class="tright">
+    <div class="themesw" id="themeSw" role="radiogroup" aria-label="Colour theme">
+      <button role="radio" data-t="light" aria-checked="false" title="Light theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Light</button>
+      <button role="radio" data-t="dark" aria-checked="false" title="Dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Dark</button>
+    </div>
+    <button class="btn ghost sm" id="quitBtn" title="Quit PRIDE Packager (your work is saved)">Quit</button>
+  </div>
+</header>
+<main id="main"></main>
+</div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const size=b=>b==null?"":b>1e9?(b/1e9).toFixed(1)+" GB":b>1e6?(b/1e6).toFixed(1)+" MB":Math.max(1,Math.round(b/1e3))+" KB";
+function toast(m,ms=3600){const t=el("div","toast",esc(m));document.body.appendChild(t);setTimeout(()=>t.remove(),ms)}
+async function api(u,o={}){const r=await fetch(u,o);if(!r.ok){let m=r.statusText;try{m=(await r.json()).detail||m}catch{}throw new Error(m)}return r.json()}
+const post=(u,b,m="POST")=>api(u,{method:m,headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})});
+const S={pid:null,p:null,step:"home",poll:null};
+
+/* ---------------- theme */
+function themeNow(){return document.documentElement.dataset.theme||"light"}
+function syncTheme(){$$("#themeSw button").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.t===themeNow())))}
+$$("#themeSw button").forEach(b=>b.onclick=()=>{document.documentElement.dataset.theme=b.dataset.t;try{localStorage.setItem("theme",b.dataset.t)}catch{}syncTheme()});
+window.addEventListener("storage",e=>{if(e.key==="theme"&&(e.newValue==="light"||e.newValue==="dark")){document.documentElement.dataset.theme=e.newValue;syncTheme()}});
+syncTheme();
+
+/* ---------------- background: a slowly drifting field of mass spectra — isotope envelopes and fragment
+   ladders fading in and out, drawn in the accent colours at low contrast so text stays easy to read. */
+(function field(){const cv=$("#field"),ctx=cv.getContext("2d");let W,H,spec=[],t0=performance.now();
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function mk(){const x=Math.random()*W,base=H*(0.55+Math.random()*0.45),w=120+Math.random()*260,n=4+Math.floor(Math.random()*14);
+  const peaks=[];let z=1+Math.floor(Math.random()*3);for(let i=0;i<n;i++){const iso=Math.random()<.5;const px=Math.random()*w;
+   if(iso){for(let k=0;k<4;k++)peaks.push({x:px+k*9/z,h:(0.9-k*0.22)*(30+Math.random()*90)})}else peaks.push({x:px,h:15+Math.random()*120})}
+  return {x,base,w,peaks,born:performance.now(),life:9000+Math.random()*9000,c:Math.random()<.7?"a":"b",dx:(Math.random()-.5)*0.006}}
+ function init(){W=innerWidth;H=innerHeight;cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio;cv.style.width=W+"px";cv.style.height=H+"px";ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);spec=Array.from({length:14},mk)}
+ function frame(now){ctx.clearRect(0,0,W,H);const ca=css("--field-a"),cb=css("--field-b");
+  // a faint baseline chromatogram across the bottom
+  ctx.strokeStyle=ca;ctx.lineWidth=1.2;ctx.beginPath();for(let x=0;x<=W;x+=4){const u=x/W*14+now/9000;
+   const y=H-30-28*Math.exp(-Math.pow(((x+now/40)%380)-190,2)/900)-10*Math.sin(u)*Math.sin(u*.37);x?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
+  for(let i=0;i<spec.length;i++){const s=spec[i],age=(now-s.born)/s.life;if(age>1){spec[i]=mk();continue}
+   const a=Math.sin(Math.PI*Math.min(1,Math.max(0,age)));ctx.globalAlpha=a;ctx.strokeStyle=s.c==="a"?ca:cb;ctx.lineWidth=2;s.x+=s.dx*16;
+   ctx.beginPath();for(const p of s.peaks){ctx.moveTo(s.x+p.x,s.base);ctx.lineTo(s.x+p.x,s.base-p.h*(0.85+0.15*Math.sin(now/700+p.x)))}ctx.stroke();
+   ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(s.x-6,s.base);ctx.lineTo(s.x+s.w+6,s.base);ctx.stroke()}
+  ctx.globalAlpha=1;if(!reduce)requestAnimationFrame(frame)}
+ init();addEventListener("resize",init);requestAnimationFrame(frame)})();
+
+/* ---------------- lifecycle: the app quits when its last window closes; a reload does not */
+const PAGE_ID=Math.random().toString(36).slice(2)+Date.now().toString(36);
+const alive=()=>fetch("/api/alive",{method:"POST",body:PAGE_ID,keepalive:true}).catch(()=>{});
+alive();setInterval(alive,3000);
+try{new EventSource("/api/window?page="+encodeURIComponent(PAGE_ID))}catch{}
+addEventListener("pagehide",e=>{if(!e.persisted)navigator.sendBeacon("/api/closing",PAGE_ID)});
+$("#quitBtn").onclick=async()=>{if(!confirm("Quit PRIDE Packager? Your submissions are saved and can be reopened. A running step would be stopped."))return;
+ await fetch("/api/quit",{method:"POST"}).catch(()=>{});document.body.innerHTML='<p style="font:15px -apple-system,sans-serif;padding:60px;text-align:center;color:#57606f">PRIDE Packager has quit. You can close this tab.</p>'};
+
+/* ---------------- steps */
+const STEPS=[["data","Data"],["results","Results"],["describe","Describe"],["samples","Samples"],["build","Check & Build"],["submit","Submit"]];
+function stepState(k){const p=S.p;if(!p)return"";const pl=p.plan,c=pl.checks;
+ const has=key=>c.some(x=>x.level==="block"&&x.key.startsWith(key));
+ if(k==="data")return pl.counts.RAW&&(pl.counts.SEARCH||pl.counts.RESULT)?"done":"need";
+ if(k==="results")return pl.submission_type==="COMPLETE"?"done":pl.actions.some(a=>a.id==="make_standard")?"need":pl.submission_type==="PARTIAL"?"done":"need";
+ if(k==="describe")return has("meta:")?"need":"done";
+ if(k==="samples")return (p.samples||[]).length||pl.counts.EXPERIMENTAL_DESIGN?"done":"";
+ if(k==="build")return p.build&&p.build.folder?"done":pl.ready?"":"need";
+ if(k==="submit")return p.build&&p.build.folder?"done":"";return""}
+function renderSteps(){const n=$("#steps");if(!S.p){n.innerHTML="";return}
+ n.innerHTML=STEPS.map(([k,l],i)=>{const st=stepState(k);return`<button data-k="${k}" class="${S.step===k?"on":""}"><span class="dot ${st}">${st==="done"?"✓":st==="need"?"!":i+1}</span>${l}</button>`}).join("");
+ n.querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.k))}
+function go(step){S.step=step;history.replaceState(null,"",S.pid?`#p=${S.pid}&s=${step}`:"#");render();scrollTo(0,0)}
+$("#homeLink").onclick=e=>{e.preventDefault();S.pid=null;S.p=null;go("home")};
+
+async function load(pid){S.pid=pid;S.p=await api(`/api/projects/${pid}`);watchJobs()}
+async function refresh(){if(!S.pid)return;S.p=await api(`/api/projects/${S.pid}`);render()}
+function setP(v){S.p=v;render()}
+
+function render(){renderSteps();const m=$("#main");
+ if(!S.p||S.step==="home"){renderHome(m);return}
+ ({data:renderData,results:renderResults,describe:renderDescribe,samples:renderSamples,build:renderBuild,submit:renderSubmit}[S.step]||renderData)(m)}
+
+/* ---------------- jobs */
+function runningJob(){return(S.p?.jobs||[]).find(j=>j.state==="running")}
+function watchJobs(){clearInterval(S.poll);S.poll=setInterval(async()=>{if(!S.pid)return;const j=runningJob();if(!j)return;
+ try{const n=await api(`/api/jobs/${j.id}`);const box=document.querySelector(`[data-job="${j.id}"]`);
+  if(n.state==="running"){if(box){box.querySelector(".msg").textContent=n.message;box.querySelector(".prog i").style.width=Math.max(2,n.fraction*100)+"%"}return}
+  await refresh();if(n.state==="done")toast(n.title+" — done");else if(n.state==="error")toast(n.title+": "+n.error,8000);else toast(n.title+" stopped")}catch{}},900)}
+function jobBox(){const j=runningJob();if(!j)return"";
+ return`<div class="jobbar" data-job="${j.id}"><div class="row between"><b>${esc(j.title)}</b><button class="btn sm" onclick="cancelJob('${j.id}')">Stop</button></div><div class="hint msg">${esc(j.message)}</div><div class="prog"><i style="width:${Math.max(2,j.fraction*100)}%"></i></div></div>`}
+async function cancelJob(id){await fetch(`/api/jobs/${id}/cancel`,{method:"POST"});toast("Stopping…")}
+async function action(id,files,options){try{const j=await post(`/api/projects/${S.pid}/actions/${id}`,{files:files||null,options:options||{}});S.p.jobs=[...(S.p.jobs||[]),j];render()}catch(e){toast(e.message,7000)}}
+function lastJob(kind){return(S.p?.jobs||[]).filter(j=>j.kind===kind).sort((a,b)=>b.started-a.started)[0]}
+
+/* ---------------- home */
+async function renderHome(m){let list=[];try{list=await api("/api/projects")}catch{}
+ m.innerHTML=`<div class="hero"><div><div class="kicker">ProteomeXchange · PRIDE</div>
+  <h1>Prepare your <em>PRIDE submission</em>, step by step</h1>
+  <p class="lede">Give PRIDE Packager your raw files and search results. It works out what PRIDE needs, creates what is missing — peak lists and instrument details from the raw files, mzTab and mzIdentML from a DIA-NN report, checksums, the submission summary and a sample sheet — checks everything the way PRIDE's validator will, and builds one folder ready to upload.</p>
+  <div class="card pad"><h3>What you will need</h3><ul class="need">
+   <li><i>1</i><span><b>Raw files</b> from the instrument (Thermo .raw, Bruker .d, Sciex .wiff, …). They are read where they are; nothing is uploaded.</span></li>
+   <li><i>2</i><span><b>Search results</b>: the output folder of your software (DIA-NN, MaxQuant, FragPipe, Sage, Spectronaut, Proteome Discoverer…) and the <b>FASTA</b> you searched.</span></li>
+   <li><i>3</i><span><b>A short description</b>: title, what was done to the samples, how the data were processed, species and tissue. The app proposes what it can read from your files.</span></li>
+   <li><i>4</i><span><b>Your PRIDE account</b> (free, at ebi.ac.uk/pride) — used only when you upload with PRIDE's own tool.</span></li></ul></div></div>
+  <div><div class="card pad"><h2>Start a submission</h2><p class="hint" style="margin:0 0 10px">A short name for your own list, e.g. the paper or project.</p>
+   <div class="row"><input type="text" id="newName" placeholder="e.g. Mouse liver phosphoproteome" style="flex:1"><button class="btn primary" id="newGo">Start</button></div></div>
+   <div class="card pad projects" style="margin-top:16px"><h3>Your submissions</h3>${list.length?list.map(r=>`<div class="pr" data-id="${r.id}"><b>${esc(r.name)}</b><span class="hint">${r.files} files</span>${r.built?'<span class="pill ok">built</span>':""}<span class="hint">${new Date(r.updated*1000).toLocaleDateString()}</span><button class="btn ghost sm" data-del="${r.id}" title="Remove from this list (your files are not touched)">✕</button></div>`).join(""):'<p class="hint">None yet.</p>'}</div></div></div>`;
+ $("#newGo").onclick=async()=>{const n=$("#newName").value.trim();if(!n){toast("Give it a name first.");$("#newName").focus();return}const p=await post("/api/projects",{name:n});S.pid=p.id;S.p=p;watchJobs();go("data")};
+ $("#newName").onkeydown=e=>{if(e.key==="Enter")$("#newGo").click()};
+ m.querySelectorAll(".pr").forEach(r=>r.onclick=async e=>{if(e.target.dataset.del){e.stopPropagation();if(!confirm("Remove this submission from the list? Your data files and any built package stay where they are."))return;await fetch(`/api/projects/${e.target.dataset.del}`,{method:"DELETE"});renderHome(m);return}await load(r.dataset.id);go("data")})}
+
+/* ---------------- step 1: data */
+const TYPES=["RAW","PEAK","RESULT","SEARCH","QUANT","FASTA","SPECTRUM_LIBRARY","EXPERIMENTAL_DESIGN","OTHER"];
+function renderData(m){const p=S.p,pl=p.plan,TL=p.type_labels;
+ const groups=TYPES.map(t=>[t,p.files.filter(f=>f.type===t)]).filter(([,fs])=>fs.length);
+ m.innerHTML=`<div class="kicker">Step 1</div><h1>Your data</h1><p class="lede">Add the raw files and everything your search produced. Folders are fine — the app sorts out what each file is and which PRIDE file type it belongs to. Large files are read where they are.</p>
+ <div class="drop" id="drop"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>
+  <b>Drop small files here, or choose files and folders on this Mac</b><span class="hint">Raw files are several GB — use “Choose on this Mac” for them so they are not copied.</span>
+  <div class="row" style="justify-content:center;margin-top:12px"><button class="btn primary" id="browse">Choose on this Mac…</button><label class="btn">Upload small files…<input type="file" id="upl" multiple hidden></label></div></div>
+ ${jobBox()}
+ <div class="typebar">${TYPES.map(t=>pl.counts[t]?`<span class="pill ${t==="RAW"||t==="RESULT"?"acc":""}">${pl.counts[t]} ${esc(TL[t])}</span>`:"").join("")}${pl.size?`<span class="pill">${size(pl.size)} in total</span>`:""}</div>
+ ${p.files.length?`<div class="card pad"><table class="ftable"><thead><tr><th></th><th>File</th><th>What it is</th><th>PRIDE type</th><th>Size</th><th>Name in the package</th><th></th></tr></thead><tbody>
+ ${groups.map(([t,fs])=>`<tr class="typehead"><td colspan="7">${esc(TL[t])} <span class="hint">· ${fs.filter(f=>f.include).length} of ${fs.length} included</span></td></tr>`+fs.map(f=>`<tr class="${f.include?"":"off"}">
+   <td><input type="checkbox" data-inc="${f.id}" ${f.include?"checked":""} title="Include in the submission"></td>
+   <td class="nm" title="${esc(f.path)}">${esc(f.name)}${f.origin==="generated"?' <span class="pill ok">made here</span>':""}</td>
+   <td>${esc(f.role)}${f.engine?` <span class="hint">· ${esc(f.engine)}</span>`:""}${infoLine(f)}</td>
+   <td><select data-type="${f.id}">${TYPES.map(x=>`<option ${x===f.type?"selected":""} value="${x}">${x}</option>`).join("")}</select></td>
+   <td class="hint" style="white-space:nowrap">${size(f.size)}</td><td class="tgt">${f.include?esc(f.target):""}</td>
+   <td><button class="btn ghost sm" data-rm="${f.id}" title="Remove from the submission (the file itself is not touched)">✕</button></td></tr>`).join("")).join("")}
+ </tbody></table></div>`:""}
+ <div class="row between" style="margin-top:18px"><span class="hint">${pl.counts.RAW?"":"Start with the raw files."}</span><button class="btn primary lg" ${pl.counts.RAW?"":"disabled"} onclick="go('results')">Next: results →</button></div>`;
+ $("#browse").onclick=()=>openBrowser(paths=>addPaths(paths));
+ $("#upl").onchange=e=>uploadFiles(e.target.files);
+ const dz=$("#drop");["dragenter","dragover"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add("over")}));
+ ["dragleave","drop"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove("over")}));
+ dz.addEventListener("drop",e=>uploadFiles(e.dataTransfer.files));
+ m.querySelectorAll("[data-inc]").forEach(c=>c.onchange=async()=>setP(await post(`/api/projects/${S.pid}/files/${c.dataset.inc}`,{include:c.checked},"PATCH")));
+ m.querySelectorAll("[data-type]").forEach(c=>c.onchange=async()=>setP(await post(`/api/projects/${S.pid}/files/${c.dataset.type}`,{type:c.value},"PATCH")));
+ m.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>setP(await api(`/api/projects/${S.pid}/files/${b.dataset.rm}`,{method:"DELETE"})))}
+function infoLine(f){const i=f.info||{};const bits=[];if(i.instrument_model)bits.push(i.instrument_model);
+ const g=i.acquisition_guess;if(g)bits.push(g.mode||g.value||g);if(i.ms2_count)bits.push(`${(+i.ms2_count).toLocaleString()} MS2`);if(i.acquisition_date)bits.push(String(i.acquisition_date).slice(0,10));
+ if(i.n_psms)bits.push(`${(+i.n_psms).toLocaleString()} identifications`);if(i.note)bits.push(i.note);
+ const v=f.validation;const vb=v?(v.ok?' <span class="pill ok">checked ✓</span>':' <span class="pill bad">problem</span>'):"";
+ return (bits.length?`<div class="hint">${esc(bits.join(" · "))}</div>`:"")+vb}
+async function addPaths(paths){if(!paths.length)return;try{const r=await post(`/api/projects/${S.pid}/files`,{paths});
+ setP(r);const a=r.added;toast(`Added ${a.added} file${a.added!==1?"s":""}`+(a.duplicates.length?` · ${a.duplicates.length} duplicate(s) skipped`:""));
+ // read the raw files straight away: instrument, date, DDA/DIA
+ const need=r.plan.actions.find(x=>x.id==="read_raw");if(need&&!runningJob())action("read_raw",need.files)}catch(e){toast(e.message,7000)}}
+async function uploadFiles(fl){if(!fl.length)return;let tot=0;const fd=new FormData();for(const f of fl){tot+=f.size;fd.append("files",f,f.name)}
+ if(tot>2e9){toast("Those files are large — use “Choose on this Mac…” so they are read in place instead of copied.",7000);return}
+ try{const r=await api("/api/upload",{method:"POST",body:fd});addPaths(r.paths)}catch(e){toast("Upload failed: "+e.message)}}
+
+/* file browser (server lists this Mac's folders; vendor .d/.raw folders count as one file) */
+let LASTDIR="";
+async function openBrowser(onPick,single){const m=el("div","modal");m.innerHTML=`<div class="box fb"><h2>${single?"Choose a file":"Choose files and folders"}</h2>
+ <div class="roots"></div><div class="row"><button class="btn sm" data-up>↑</button><input type="text" data-path style="flex:1;font-family:var(--mono);font-size:12px"><button class="btn sm" data-go>Go</button></div>
+ <div class="list"></div><div class="row between"><span class="hint" data-n>Tick files or folders — a whole search-output folder is fine.</span><span class="row"><button class="btn" data-x>Cancel</button><button class="btn primary" data-ok disabled>Add</button></span></div></div>`;
+ document.body.appendChild(m);const q=s=>m.querySelector(s);let sel=new Set(),data=null;
+ const close=()=>m.remove();q("[data-x]").onclick=close;m.onclick=e=>{if(e.target===m)close()};
+ const upd=()=>{q("[data-ok]").disabled=!sel.size;q("[data-n]").textContent=sel.size?`${sel.size} selected`:"Tick files or folders — a whole search-output folder is fine."};
+ async function load(path){try{data=await api("/api/browse?path="+encodeURIComponent(path||""))}catch(e){toast(e.message);if(path)return load("");return}
+  LASTDIR=data.path;q("[data-path]").value=data.path;q(".roots").innerHTML=data.roots.map(r=>`<button data-p="${esc(r.path)}">${esc(r.name)}</button>`).join("");
+  q(".roots").querySelectorAll("button").forEach(b=>b.onclick=()=>load(b.dataset.p));
+  q(".list").innerHTML=data.items.map((it,i)=>`<div class="it" data-i="${i}"><input type="${single?"radio":"checkbox"}" name="fb" ${sel.has(it.path)?"checked":""} tabindex="-1"><span>${it.dir?"📁":it.type==="RAW"?"◆":"·"}</span><span class="nm">${esc(it.name)}</span><span class="ty">${it.type!=="OTHER"?esc(it.type):""}</span><span class="hint">${size(it.size)}</span></div>`).join("")||'<p class="hint" style="padding:14px">Empty folder.</p>';
+  q(".list").querySelectorAll(".it").forEach(r=>{const it=data.items[+r.dataset.i];
+   r.onclick=e=>{if(it.dir&&e.target.tagName!=="INPUT"){load(it.path);return}if(single)sel=new Set([it.path]);else sel.has(it.path)?sel.delete(it.path):sel.add(it.path);
+    q(".list").querySelectorAll("input").forEach((c,k)=>c.checked=sel.has(data.items[k].path));upd()}});upd()}
+ q("[data-up]").onclick=()=>data?.parent&&load(data.parent);q("[data-go]").onclick=()=>load(q("[data-path]").value);
+ q("[data-ok]").onclick=()=>{close();onPick([...sel])};load(LASTDIR)}
+
+/* ---------------- step 2: results */
+function renderResults(m){const p=S.p,pl=p.plan;const route=(p.choices||{}).result_route||"mztab";
+ const made=p.files.filter(f=>f.origin==="generated");
+ m.innerHTML=`<div class="kicker">Step 2</div><h1>Results</h1><p class="lede">PRIDE accepts two kinds of submission. The app tells you which one your files allow, and creates the missing standard files when it can.</p>
+ <div class="card pad"><div class="stype"><span class="badge ${pl.submission_type.replace(" ","")}">${esc(pl.submission_type)}</span><div><b>${pl.submission_type==="COMPLETE"?"Your submission can be COMPLETE.":pl.submission_type==="PARTIAL"?"As it stands this is a PARTIAL submission.":"Not ready yet."}</b><div class="hint" style="font-size:13.5px">${esc(pl.why)}</div></div></div>
+  ${pl.engines.length?`<p class="hint" style="margin:10px 0 0">Search software found: <b>${esc(pl.engines.join(", "))}</b>${pl.acquisition?` · acquisition: <b>${esc(pl.acquisition)}</b>`:""}</p>`:""}</div>
+ ${jobBox()}
+ ${pl.actions.some(a=>a.id==="make_standard")||made.some(f=>/mzTab|mzIdentML/.test(f.role))?`<div class="card pad" style="margin-top:16px"><h3>Standard result format</h3><div class="choice">
+  <label><input type="radio" name="route" value="mztab" ${route==="mztab"?"checked":""}><span><b>mzTab (recommended)</b><small>A COMPLETE submission with just the raw files plus one mzTab. Fast, no extra disk space.</small></span></label>
+  <label><input type="radio" name="route" value="mzid" ${route==="mzid"?"checked":""}><span><b>mzIdentML + mzML peak lists</b><small>The most widely read format; PRIDE then also needs the peak lists, which the app makes from the raw files (about the raw files' size again on disk).</small></span></label></div></div>`:""}
+ <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">${pl.actions.map(a=>`<div class="act ${a.recommended?"rec":""}"><div><b>${esc(a.title)}</b>${a.recommended?' <span class="pill acc">recommended</span>':""}<p>${esc(a.text)}</p></div><button class="btn ${a.recommended?"primary":""}" data-act="${a.id}" ${runningJob()?"disabled":""}>${a.id==="read_raw"?"Read":"Create"}</button></div>`).join("")||(pl.submission_type==="COMPLETE"?'<div class="act"><div><b>Nothing is missing here.</b><p>Your results are already in a standard format.</p></div></div>':"")}</div>
+ ${made.length?`<div class="card pad" style="margin-top:16px"><h3>Made by PRIDE Packager</h3>${made.map(f=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line2)"><span class="mono" style="font-size:12px;flex:1">${esc(f.name)}</span><span class="pill ${f.type==="RESULT"?"acc":""}">${f.type}</span><span class="hint">${size(f.size)}</span></div>${(f.info?.warnings||[]).slice(0,3).map(w=>`<div class="hint" style="padding-left:8px">⚠︎ ${esc(w.length>260?w.slice(0,260)+"…":w)}</div>`).join("")}${(f.info?.warnings||[]).length>3?`<div class="hint" style="padding-left:8px">…and ${(f.info.warnings.length-3)} more note(s) in the README.</div>`:""}${f.info?.n_psms?`<div class="hint" style="padding-left:8px">✓ ${(+f.info.n_psms).toLocaleString()} identifications · spectra referenced by ${esc(f.info.spectrum_reference||"")}</div>`:""}`).join("")}</div>`:""}
+ <div class="row between" style="margin-top:18px"><button class="btn" onclick="go('data')">← Data</button><button class="btn primary lg" onclick="go('describe')">Next: describe →</button></div>`;
+ m.querySelectorAll("[name=route]").forEach(r=>r.onchange=async()=>setP(await post(`/api/projects/${S.pid}`,{choices:{result_route:r.value}},"PATCH")));
+ m.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{const a=pl.actions.find(x=>x.id===b.dataset.act);action(a.id,a.files,{route})})}
+
+/* ---------------- step 3: describe */
+const CVKIND={species:"species",tissue:"tissue",cell_type:"cell_type",disease:"disease",instrument:"instrument",modification:"modification",experiment_type:"experiment_type",quantification:"quantification"};
+const LIM={project_title:[30,500],project_description:[50,5000],sample_processing_protocol:[50,5000],data_processing_protocol:[50,5000]};
+function renderDescribe(m){const md=S.p.metadata;
+ const txt=(k,label,ph,big,req=true,help="")=>`<label class="f"><span class="${req?"req":""}">${label} ${LIM[k]?`<span class="cnt" data-cnt="${k}"></span>`:""}</span>${big?`<textarea data-md="${k}" placeholder="${esc(ph)}">${esc(md[k])}</textarea>`:`<input type="text" data-md="${k}" value="${esc(md[k])}" placeholder="${esc(ph)}">`}${help?`<span class="hint" style="font-weight:400">${help}</span>`:""}</label>`;
+ const cv=(k,label,req,help="")=>`<div class="f cv" data-cv="${k}"><label class="f"><span class="${req?"req":""}">${label}</span></label><div class="chips"></div><input type="text" placeholder="Type to search${k==="species"?" (e.g. human, 9606, Anaerococcus)":k==="instrument"?" (e.g. Astral, Exploris)":""}…"><div class="menu" hidden></div><div class="sugg"></div>${help?`<span class="hint">${help}</span>`:""}</div>`;
+ m.innerHTML=`<div class="kicker">Step 3</div><h1>Describe the experiment</h1><p class="lede">This is what PRIDE shows on the dataset page. Fields marked <span style="color:var(--bad)">*</span> are required. Everything is saved as you type; your contact details are remembered for the next submission.</p>
+ <div class="card pad"><h2>Project</h2><div class="sec">${txt("project_title","Title","At least 30 characters, like a paper title",false)}</div>
+  <div class="sec">${txt("project_description","Description","What was studied and why, in a few sentences (50–5000 characters)",true)}</div>
+  <div class="grid2 sec">${txt("keywords","Keywords","Comma separated, at least three",false)}${txt("experimental_factor","Experimental factor","e.g. Wild-type strain, single culture",false,false,"What differs between the samples (shown with each result file).")}</div></div>
+ <div class="card pad" style="margin-top:16px"><div class="row between"><h2>Protocols</h2><button class="btn sm" id="draftBtn" title="Writes a starting text from what the app read in your files — check and complete it">Draft data processing from my files</button></div>
+  <div class="sec">${txt("sample_processing_protocol","Sample processing protocol","Culture/collection, lysis, digestion, LC and MS settings (50–5000 characters)",true)}</div>
+  <div class="sec">${txt("data_processing_protocol","Data processing protocol","Software and version, database, enzyme, modifications, tolerances, FDR (50–5000 characters)",true)}</div></div>
+ <div class="card pad" style="margin-top:16px"><h2>Biology and methods</h2><div class="grid2">
+  ${cv("species","Species",true)}${cv("tissue","Tissue",true,'For cultured cells or microbes choose “Tissue not applicable to dataset”.')}
+  ${cv("cell_type","Cell type",false)}${cv("disease","Disease",false)}
+  ${cv("instrument","Instrument",true)}${cv("experiment_type","Experiment type",true)}
+  ${cv("modification","Modifications",true,'Include fixed ones such as carbamidomethyl on cysteine. If there are none, choose “No PTMs are included in the dataset”.')}${cv("quantification","Quantification method",false)}</div></div>
+ <div class="card pad" style="margin-top:16px"><h2>Contact</h2><p class="hint" style="margin:0 0 10px">The PRIDE login is the e-mail of your PRIDE account; it makes you the owner of the dataset.</p><div class="grid2">
+  ${txt("submitter_name","Your name","",false)}${txt("submitter_email","Your e-mail","",false)}${txt("submitter_affiliation","Your affiliation","",false)}${txt("submitter_pride_login","Your PRIDE login (e-mail)","",false)}
+  ${txt("lab_head_name","Lab head name","",false)}${txt("lab_head_email","Lab head e-mail","",false)}</div><div class="sec">${txt("lab_head_affiliation","Lab head affiliation","",false)}</div></div>
+ <div class="card pad" style="margin-top:16px"><h2>Publication <span class="hint" style="font-weight:400">(optional — add later if not yet published)</span></h2><div class="grid3">
+  ${txt("pubmed_id","PubMed ID","",false,false)}${txt("doi","DOI","",false,false)}${txt("reanalysis","Reanalysis of (PXD…)","",false,false)}</div></div>
+ <div class="row between" style="margin-top:18px"><button class="btn" onclick="go('results')">← Results</button><button class="btn primary lg" onclick="go('samples')">Next: samples →</button></div>`;
+ let t=null;const save=()=>{clearTimeout(t);t=setTimeout(async()=>{const md2={};m.querySelectorAll("[data-md]").forEach(e=>md2[e.dataset.md]=e.value);
+  try{S.p=await post(`/api/projects/${S.pid}`,{metadata:md2},"PATCH");renderSteps()}catch(e){toast(e.message)}},500)};
+ const counts=()=>m.querySelectorAll("[data-cnt]").forEach(c=>{const k=c.dataset.cnt,v=(m.querySelector(`[data-md="${k}"]`).value||"").trim().length,[a,b]=LIM[k];c.textContent=`${v} / ${a}–${b}`;c.classList.toggle("bad",v>0&&(v<a||v>b))});
+ m.querySelectorAll("[data-md]").forEach(e=>e.addEventListener("input",()=>{counts();save()}));counts();
+ m.querySelectorAll("[data-cv]").forEach(n=>cvPicker(n));
+ $("#draftBtn").onclick=async()=>{try{const d=await api(`/api/projects/${S.pid}/draft`);const ta=m.querySelector('[data-md="data_processing_protocol"]');
+  if(ta.value.trim()&&!confirm("Replace the current data processing text with a draft from your files?"))return;ta.value=d.data_processing_protocol;counts();save();toast("Draft written — check it and add anything the files cannot tell (e.g. normalisation, statistics).",6000)}catch(e){toast(e.message)}};
+ loadSuggest(m)}
+async function loadSuggest(m){let s={};try{s=await api(`/api/projects/${S.pid}/suggest`)}catch{return}
+ for(const[k,terms]of Object.entries(s)){const n=m.querySelector(`[data-cv="${k}"] .sugg`);if(!n)continue;const have=new Set((S.p.metadata[k]||[]).map(t=>t.accession));
+  const fresh=terms.filter(t=>!have.has(t.accession));n.innerHTML=fresh.length?`<span class="hint">From your files:</span>`+fresh.map((t,i)=>`<button data-i="${i}">+ ${esc(t.name)}</button>`).join(""):"";
+  n.querySelectorAll("button").forEach(b=>b.onclick=()=>addTerm(k,fresh[+b.dataset.i],m))}}
+async function addTerm(k,t,m){const cur=S.p.metadata[k]||[];if(cur.some(x=>x.accession===t.accession&&x.name===t.name))return;
+ S.p=await post(`/api/projects/${S.pid}`,{metadata:{[k]:[...cur,t]}},"PATCH");renderSteps();const n=m.querySelector(`[data-cv="${k}"]`);if(n){drawChips(n);loadSuggest(m)}}
+function drawChips(n){const k=n.dataset.cv,cur=S.p.metadata[k]||[];n.querySelector(".chips").innerHTML=cur.map((t,i)=>`<span class="chip" title="${esc(t.cv)} ${esc(t.accession)}">${esc(t.name)} <small>${esc(t.accession)}</small><button data-i="${i}" aria-label="Remove">✕</button></span>`).join("");
+ n.querySelectorAll(".chip button").forEach(b=>b.onclick=async()=>{const cur2=(S.p.metadata[k]||[]).filter((_,i)=>i!==+b.dataset.i);S.p=await post(`/api/projects/${S.pid}`,{metadata:{[k]:cur2}},"PATCH");renderSteps();drawChips(n);loadSuggest($("#main"))})}
+function cvPicker(n){const k=n.dataset.cv,inp=n.querySelector("input"),menu=n.querySelector(".menu");drawChips(n);let res=[],hl=0,t=null;
+ const show=()=>{menu.hidden=!res.length;menu.innerHTML=res.map((r,i)=>`<div class="${i===hl?"hl":""}" data-i="${i}"><span>${esc(r.name)}</span><small>${esc(r.accession)}</small></div>`).join("");
+  menu.querySelectorAll("div").forEach(d=>d.onmousedown=e=>{e.preventDefault();pick(+d.dataset.i)})};
+ const pick=async i=>{const r=res[i];if(!r)return;inp.value="";res=[];show();await addTerm(k,r,$("#main"))};
+ const search=async online=>{const q=inp.value.trim();try{res=await api(`/api/vocab/${CVKIND[k]}?q=${encodeURIComponent(q)}&online=${online?1:0}&limit=15`)}catch{res=[]}hl=0;show()};
+ inp.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>search(false),120)});
+ inp.addEventListener("focus",()=>search(false));inp.addEventListener("blur",()=>setTimeout(()=>{res=[];show()},150));
+ inp.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){hl=Math.min(hl+1,res.length-1);show();e.preventDefault()}else if(e.key==="ArrowUp"){hl=Math.max(hl-1,0);show();e.preventDefault()}
+  else if(e.key==="Enter"){e.preventDefault();if(res.length)pick(hl);else search(true)}});
+ inp.title="Enter searches online (EBI OLS) if nothing is found here"}
+
+/* ---------------- step 4: samples (SDRF) */
+const SCOLS=[["source_name","Sample name"],["organism","Organism"],["organism_part","Organism part"],["cell_type","Cell type"],["disease","Disease"],["biological_replicate","Biol. rep."],["technical_replicate","Tech. rep."],["fraction","Fraction"],["label","Label"],["factor","Factor value"]];
+function renderSamples(m){const p=S.p,raws=p.files.filter(f=>f.type==="RAW"&&f.include);const by=Object.fromEntries((p.samples||[]).map(s=>[s.file,s]));
+ const on=(p.samples||[]).length>0;const sp=(p.metadata.species||[])[0]?.name||"";const ti=(p.metadata.tissue||[])[0]?.name||"";
+ m.innerHTML=`<div class="kicker">Step 4 · optional, recommended</div><h1>Samples</h1><p class="lede">A sample sheet (SDRF-Proteomics) says which raw file is which sample. PRIDE does not require it, but it makes your data reusable and many reviewers expect it. One row per raw file; leave a cell empty when it does not apply.</p>
+ ${p.plan.counts.EXPERIMENTAL_DESIGN?'<div class="act"><div><b>You added your own SDRF file.</b><p>It will be included as it is; this step is not needed.</p></div></div>':`
+ <div class="card pad"><label class="row" style="gap:8px;font-weight:600"><input type="checkbox" id="sOn" ${on?"checked":""}> Write a sample sheet for me</label>
+ ${on?`<div style="overflow:auto;margin-top:12px"><table class="stable"><thead><tr><th>Raw file</th>${SCOLS.map(([,l])=>`<th>${l}</th>`).join("")}</tr></thead><tbody>
+  ${raws.map((f,i)=>{const s=by[f.id]||{};return`<tr><td class="fn" title="${esc(f.name)}">${esc(f.name)}</td>${SCOLS.map(([k])=>`<td><input data-f="${f.id}" data-k="${k}" value="${esc(s[k]??"")}" placeholder="${esc(k==="organism"?sp:k==="organism_part"?ti:k==="source_name"?"sample "+(i+1):k.endsWith("replicate")||k==="fraction"?"1":k==="label"?"label free sample":k==="disease"?"normal":"")}"></td>`).join("")}</tr>`}).join("")}
+ </tbody></table></div><p class="hint">Empty cells take the grey value shown, or “not available”. The instrument, enzyme and modifications come from the Describe step.</p>
+ <div class="row"><button class="btn sm" id="sPrev">Preview the sheet</button></div><pre class="px" id="sOut" hidden></pre>`:""}</div>`}
+ <div class="row between" style="margin-top:18px"><button class="btn" onclick="go('describe')">← Describe</button><button class="btn primary lg" onclick="go('build')">Next: check &amp; build →</button></div>`;
+ const tog=$("#sOn");if(tog)tog.onchange=async()=>{const rows=tog.checked?raws.map(f=>by[f.id]||{file:f.id}):[];setP(await post(`/api/projects/${S.pid}`,{samples:rows},"PATCH"))};
+ let t=null;m.querySelectorAll("[data-f]").forEach(e=>e.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(async()=>{const rows=raws.map(f=>{const r={file:f.id};SCOLS.forEach(([k])=>{const v=m.querySelector(`[data-f="${f.id}"][data-k="${k}"]`).value.trim();if(v)r[k]=v});return r});S.p=await post(`/api/projects/${S.pid}`,{samples:rows},"PATCH")},500)}));
+ const pv=$("#sPrev");if(pv)pv.onclick=async()=>{const d=await api(`/api/projects/${S.pid}/preview/sdrf`);const o=$("#sOut");o.hidden=false;o.textContent=d.rows.map(r=>r.join("\t")).join("\n")}}
+
+/* ---------------- step 5: check & build */
+function renderBuild(m){const p=S.p,pl=p.plan;const out=p.out_dir||p.default_out;const blk=pl.checks.filter(c=>c.level==="block");
+ const fixStep={add_files:"data",remove_file:"data",describe:"describe",samples:"samples",results:"results",validate:null};
+ m.innerHTML=`<div class="kicker">Step 5</div><h1>Check &amp; build</h1><p class="lede">Everything PRIDE's validator will look at, checked here first. Fix anything red, then build the package.</p>
+ <div class="card pad"><div class="row between"><div class="stype"><span class="badge ${pl.submission_type.replace(" ","")}">${esc(pl.submission_type)}</span><div><b>${blk.length?`${blk.length} thing${blk.length>1?"s":""} to fix before building`:"Ready to build"}</b><div class="hint">${pl.checks.filter(c=>c.level==="warn").length} suggestion(s) · ${size(pl.size)} in ${Object.values(pl.counts).reduce((a,b)=>a+b,0)} files</div></div></div>
+  <button class="btn" data-validate ${runningJob()?"disabled":""} title="Opens each result file, peak list and FASTA and checks it the way PRIDE will">Validate files</button></div>
+  <div class="checks" style="margin-top:14px">${pl.checks.sort((a,b)=>["block","warn","info","ok"].indexOf(a.level)-["block","warn","info","ok"].indexOf(b.level)).map(c=>`<div class="chk ${c.level}"><i>${{ok:"✓",block:"!",warn:"!",info:"i"}[c.level]}</i><span>${esc(c.text)}</span>${c.fix&&fixStep[c.fix]?`<button class="btn sm" onclick="go('${fixStep[c.fix]}')">Fix</button>`:c.fix==="validate"?`<button class="btn sm" data-validate>Validate</button>`:"<span></span>"}</div>`).join("")}</div></div>
+ ${jobBox()}
+ <div class="card pad" style="margin-top:16px"><h2>Where to build it</h2><p class="hint" style="margin:0 0 10px">One folder with everything PRIDE needs. On the same disk as your data the files are linked, not copied — no extra space and done in seconds.</p>
+  <div class="row"><input type="text" id="outDir" value="${esc(out)}" style="flex:1;font-family:var(--mono);font-size:12.5px"><button class="btn" id="outPick">Choose…</button></div>
+  <div class="choice" style="margin-top:12px"><label><input type="radio" name="mode" value="link" ${(p.choices?.link_mode||"link")==="link"?"checked":""}><span><b>Link files (recommended)</b><small>Same disk: instant and no extra space; falls back to copying from another disk.</small></span></label>
+   <label><input type="radio" name="mode" value="copy" ${p.choices?.link_mode==="copy"?"checked":""}><span><b>Copy files</b><small>A fully independent copy, e.g. to move the package to another computer.</small></span></label></div>
+  <div class="row between" style="margin-top:16px"><button class="btn sm" id="pxPrev">Preview submission.px</button><button class="btn primary lg" id="buildBtn" ${blk.length||runningJob()?"disabled":""}>Build the package</button></div><pre class="px" id="pxOut" hidden></pre></div>
+ <div class="row between" style="margin-top:18px"><button class="btn" onclick="go('samples')">← Samples</button>${p.build?.folder?'<button class="btn primary lg" onclick="go(\'submit\')">Next: submit →</button>':""}</div>`;
+ m.querySelectorAll("[data-validate]").forEach(b=>b.onclick=()=>action("validate"));
+ $("#outPick").onclick=()=>openFolder(async d=>{$("#outDir").value=d+"/PRIDE_"+(p.name||"submission").replace(/[^A-Za-z0-9._-]+/g,"_");S.p=await post(`/api/projects/${S.pid}`,{out_dir:$("#outDir").value},"PATCH")});
+ $("#outDir").onchange=async e=>{S.p=await post(`/api/projects/${S.pid}`,{out_dir:e.target.value.trim()},"PATCH")};
+ m.querySelectorAll("[name=mode]").forEach(r=>r.onchange=async()=>{S.p=await post(`/api/projects/${S.pid}`,{choices:{link_mode:r.value}},"PATCH")});
+ $("#pxPrev").onclick=async()=>{const d=await api(`/api/projects/${S.pid}/preview/px`);const o=$("#pxOut");o.hidden=!o.hidden;o.textContent=d.text};
+ $("#buildBtn").onclick=async()=>{const od=$("#outDir").value.trim();await post(`/api/projects/${S.pid}`,{out_dir:od},"PATCH");action("build",null,{out_dir:od,mode:m.querySelector("[name=mode]:checked").value})};
+ const lj=lastJob("build");if(lj&&lj.state==="done"&&!runningJob()&&S.step==="build"&&p.build?.folder&&(Date.now()/1000-lj.ended)<4)go("submit")}
+function openFolder(onPick){openBrowser(paths=>{if(paths[0])onPick(paths[0])},true)}
+
+/* ---------------- step 6: submit */
+function renderSubmit(m){const p=S.p,b=p.build||{};
+ if(!b.folder){m.innerHTML=`<div class="kicker">Step 6</div><h1>Submit</h1><p class="lede">Build the package first.</p><button class="btn primary" onclick="go('build')">Go to Check &amp; Build</button>`;return}
+ m.innerHTML=`<div class="kicker">Step 6</div><div class="card pad success"><div class="big">✓</div><div><h1 style="margin:0">Your package is ready</h1><p class="hint" style="font-size:14px;margin:4px 0 0">${b.files} files · ${size(b.size)} · ${esc(b.submission_type)} submission · built ${new Date(b.time*1000).toLocaleString()}</p>
+  <p class="mono" style="font-size:12.5px;margin:6px 0 0">${esc(b.folder)}</p><div class="row" style="margin-top:10px"><button class="btn primary" id="reveal">Show in Finder</button><button class="btn" onclick="go('build')">Rebuild</button></div></div></div>
+ <div class="grid2" style="margin-top:16px"><div class="card pad"><h2>Upload it to PRIDE</h2><ol class="howto">
+  <li>Download and open PRIDE's <a href="https://www.ebi.ac.uk/pride/markdownpage/submitdatapage" target="_blank" rel="noopener">PX Submission Tool</a> (free; it installs its own Java).</li>
+  <li>Log in with your PRIDE account${p.metadata.submitter_pride_login?` (<b>${esc(p.metadata.submitter_pride_login)}</b>)`:""}.</li>
+  <li>Choose to load a submission summary file and pick <span class="mono">submission.px</span> from the package folder — the tool fills in every file and every field from it.</li>
+  <li>Check the summary, then upload. For very large datasets PRIDE recommends Globus; then also upload <span class="mono">checksum.txt</span>.</li></ol></div>
+  <div class="card pad"><h2>What happens next</h2><ol class="howto"><li>PRIDE validates the upload automatically (usually within minutes) and e-mails you the <b>PXD</b> accession.</li>
+  <li>The dataset stays <b>private</b>. Give reviewers the login PRIDE sends you, and put the PXD number in your paper's Data Availability statement.</li>
+  <li>PRIDE makes it public when the paper is published (send them the reference), or when you ask.</li>
+  <li>If PRIDE asks for changes, edit them here and press Rebuild; the Submission Tool can resubmit only the changed files.</li></ol></div></div>
+ <div class="card pad" style="margin-top:16px"><h3>Files in the package</h3><p class="hint">See README.md in the folder for a table of every file, its PRIDE type and how it was made.</p></div>`;
+ $("#reveal").onclick=()=>post("/api/reveal",{paths:[b.folder+"/submission.px"]})}
+
+/* ---------------- boot */
+(async()=>{try{const h=await api("/api/health");$("#ver").textContent="v"+h.version}catch{}
+ const m=location.hash.match(/p=(\w+)(?:&s=(\w+))?/);if(m){try{await load(m[1]);S.step=m[2]||"data"}catch{S.step="home"}}render()})();
+</script>
+</body>
+</html>
