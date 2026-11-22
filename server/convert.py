@@ -139,6 +139,16 @@ _INSTRUMENT_FALLBACK = {   # used only when psims' bundled psi-ms.obo cannot be 
 }
 
 
+def _close_vendored(fh) -> None:
+    """psims hands its bundled files over as a GzipFile around a file it opened; closing the GzipFile leaves that
+    file open (ResourceWarning), so close both."""
+    for f in (fh, getattr(fh, "fileobj", None)):
+        try:
+            f is not None and f.close()
+        except Exception:  # noqa: BLE001
+            pass
+
+
 def _psi_ms():
     """{'name': {acc: name}, 'by_name': {lower name: acc}, 'instruments': set(acc), 'version': str} from the
     PSI-MS ontology bundled with psims (offline)."""
@@ -149,7 +159,10 @@ def _psi_ms():
         try:
             from psims.controlled_vocabulary.vendor import _use_vendored_psims_obo
             fh = _use_vendored_psims_obo()
-            raw = fh.read()
+            try:
+                raw = fh.read()
+            finally:
+                _close_vendored(fh)
             txt = raw.decode("utf-8", "replace") if isinstance(raw, bytes) else raw
             m = re.search(r"^data-version:\s*(\S+)", txt, re.M)
             version = m.group(1) if m else ""
@@ -234,13 +247,16 @@ def unimod(uid):
             try:
                 from lxml import etree
                 from psims.controlled_vocabulary.vendor import _use_vendored_unimod_xml
-                with _use_vendored_unimod_xml() as fh:
+                fh = _use_vendored_unimod_xml()
+                try:
                     for _, el in etree.iterparse(fh, events=("end",), tag="{*}modifications_row"):
                         try:
                             _unimod_extra[int(el.get("record_id"))] = (el.get("code_name"), float(el.get("mono_mass")))
                         except (TypeError, ValueError):
                             pass
                         el.clear()
+                finally:
+                    _close_vendored(fh)
             except Exception:  # noqa: BLE001
                 pass
     return _unimod_extra.get(uid)

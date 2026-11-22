@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.2 — COMPLETE needs every raw file covered (2026-11-22)
+- Fixed: a dataset was called COMPLETE when any mzTab was present, even if raw files added later were not in it.
+  The app now reads which runs each mzTab (`ms_run[n]-location`) and mzIdentML (`SpectraData`) refers to and blocks
+  Build, naming the uncovered raw files and how to fix it. Results that name runs missing from the raw files get a
+  warning. In `submission.px` each result file now maps only to the raw/peak files it actually covers.
+- Other web sites can no longer quit the app or change a project (same-origin check on every request that changes
+  something).
+- Toolbox Launcher's Light | Dark switch now reaches PRIDE Packager (`?appearance=` and the `toolbox-appearance`
+  message).
+- No more ResourceWarnings from psims' bundled vocabulary files; new tests for the quit-when-closed lifecycle
+  (`tests/test_lifecycle.py`) and the same-origin check.
+
 ## 0.1.1 — public source (2026-10-29)
 - Source published at https://github.com/pxkimx/pride-packager (MIT licence).
 - The example submission name on the start screen is now a generic one.

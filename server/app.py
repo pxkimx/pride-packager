@@ -7,6 +7,7 @@ import subprocess
 import threading
 import uuid
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -17,6 +18,19 @@ from . import common, detect, lifecycle, package
 from .common import HOME, JOBS, ROOT, VERSION, UserFacingError, load_project, save_project
 
 app = FastAPI(title="PRIDE Packager", version=VERSION)
+
+
+@app.middleware("http")
+async def same_origin_only(request: Request, call_next):
+    """Refuse state-changing requests sent by other web sites. A page open on any site can POST to localhost
+    without a preflight (a form, sendBeacon, text/plain fetch), so without this it could quit the app or start work.
+    Requests from this app's own pages carry its own Origin; tools without a browser (curl, the launcher) send none."""
+    if request.method not in ("GET", "HEAD", "OPTIONS"):
+        origin = request.headers.get("origin")
+        site = request.headers.get("sec-fetch-site")
+        if site == "cross-site" or (origin is not None and urlsplit(origin).netloc != request.headers.get("host", "")):
+            return JSONResponse({"detail": "Requests from other web sites are not accepted."}, status_code=403)
+    return await call_next(request)
 UPLOADS = HOME / "uploads"
 print(f"PRIDE Packager {VERSION} — data in {HOME}", flush=True)
 def _preload():

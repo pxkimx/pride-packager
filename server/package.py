@@ -7,6 +7,7 @@ submission.px, checksum.txt, the SDRF sample sheet and a README.
 """
 from __future__ import annotations
 
+import gzip
 import hashlib
 import os
 import re
@@ -125,6 +126,79 @@ def included(p: dict, *types) -> list[dict]:
     return [f for f in p["files"] if f.get("include") and (not types or f["type"] in types)]
 
 
+# ---------------------------------------------------------------- which runs a result file covers
+_RUNS_CACHE: dict = {}
+
+
+def run_key(name) -> str:
+    """'mzml/My Run-1.mzML.gz' and 'My_Run_1.raw' -> 'my_run_1': folder, spectrum-file extensions and punctuation
+    differences removed, so a raw file, its mzML and its PRIDE-safe name all give the same key."""
+    s = re.split(r"[\\/]", str(name).rstrip("/\\"))[-1]
+    for _ in range(3):
+        s2 = re.sub(r"\.(gz|zip|mzml|mzxml|mgf|raw|d|wiff|wiff2|dia|mzid|ms2)$", "", s, flags=re.I)
+        if s2 == s:
+            break
+        s = s2
+    return re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")
+
+
+def _open_text(path: Path):
+    if path.name.lower().endswith(".gz"):
+        return gzip.open(path, "rt", encoding="utf-8", errors="replace")
+    return open(path, encoding="utf-8", errors="replace")
+
+
+def result_runs(path) -> set[str] | None:
+    """Run keys a RESULT file refers to: mzTab `ms_run[n]-location`, mzIdentML `SpectraData` location/name.
+    Reads only the header part. None when the file cannot be read or names no runs."""
+    path = Path(path)
+    try:
+        st = path.stat()
+    except OSError:
+        return None
+    ck = (str(path), st.st_mtime_ns, st.st_size)
+    if ck in _RUNS_CACHE:
+        return _RUNS_CACHE[ck]
+    locs = []
+    try:
+        with _open_text(path) as fh:
+            if re.search(r"\.mztab(\.gz)?$", path.name, re.I):
+                for line in fh:
+                    if line.startswith("MTD"):
+                        c = line.rstrip("\r\n").split("\t")
+                        if len(c) >= 3 and re.fullmatch(r"ms_run\[\d+\]-location", c[1]):
+                            locs.append(c[2])
+                    elif line.strip() and not line.startswith("COM"):
+                        break
+            else:
+                buf = ""
+                for chunk in iter(lambda: fh.read(1 << 20), ""):
+                    buf += chunk
+                    end = buf.find("</Inputs>")
+                    for m in re.finditer(r"<SpectraData\b[^>]*>", buf if end < 0 else buf[:end]):
+                        a = dict(re.findall(r'(\w+)="([^"]*)"', m.group(0)))
+                        locs.append(a.get("location") or a.get("name") or "")
+                    if end >= 0:
+                        break
+                    cut = buf.rfind("<")                       # keep a tag that may be split across chunks
+                    buf = buf[cut:] if cut >= 0 else ""
+    except (OSError, EOFError, UnicodeError):
+        return None
+    keys = {run_key(x) for x in locs if x and x.strip().lower() != "null"} - {""}
+    _RUNS_CACHE[ck] = keys or None
+    return _RUNS_CACHE[ck]
+
+
+def _raw_runs(raw: list[dict]) -> dict[str, dict]:
+    """Run key -> RAW file (Sciex .wiff.scan companions are not runs of their own)."""
+    out = {}
+    for f in raw:
+        if f["name"].lower().endswith(".wiff.scan"):
+            continue
+        out[run_key(f["name"])] = f
+    return out
+
+
 # ---------------------------------------------------------------- plan: what PRIDE will accept, what is missing
 def plan(p: dict) -> dict:
     raw = included(p, "RAW")
@@ -144,13 +218,28 @@ def plan(p: dict) -> dict:
     def check(level, key, text, fix=None):
         checks.append({"level": level, "key": key, "text": text, "fix": fix})
 
-    # ---- submission type
-    complete_ready = bool(raw) and (bool(mztab) or (bool(mzid) and bool(peak)))
-    can_make_complete = bool(raw) and bool(diann_reports) and not complete_ready
+    # ---- submission type: COMPLETE needs every raw file covered by a standard result file
+    standard = mztab + (mzid if peak else [])
+    raw_runs = _raw_runs(raw)
+    covered, unknown = set(), []
+    for f in standard:
+        r = result_runs(f["path"])
+        if r is None:
+            unknown.append(f)
+        else:
+            covered |= {k for k in raw_runs if k in r}
+    uncovered = [raw_runs[k] for k in raw_runs if k not in covered]
+    complete_ready = bool(raw) and bool(standard) and (not uncovered or bool(unknown))
+    stale = bool(standard) and bool(uncovered) and not unknown
+    can_make_complete = bool(raw) and bool(diann_reports) and (not complete_ready or stale)
     if complete_ready:
         stype = "COMPLETE"
         why = ("Your identifications are in a standard format (" + ("mzTab" if mztab else "mzIdentML with peak lists")
                + "), so PRIDE can link every identification to its spectrum. Reviewers and readers can browse them in PRIDE.")
+    elif stale:
+        stype = "COMPLETE"
+        why = ("Your identifications are in a standard format, but " + _count(len(uncovered), "raw file")
+               + " not in them yet. PRIDE accepts a COMPLETE submission only when every raw file is covered.")
     elif raw and (search or res):
         stype = "PARTIAL"
         why = ("PRIDE will store your raw files and search output as they are. A COMPLETE submission also needs the "
@@ -194,6 +283,24 @@ def plan(p: dict) -> dict:
     if len(fasta) > 1:
         check("warn", "fasta", f"{len(fasta)} FASTA files are included ({', '.join(f['name'] for f in fasta)}). Keep only the "
                                "database(s) you actually searched; untick the others in Data.", "add_files")
+    if stale:
+        names = ", ".join(f["name"] for f in uncovered[:5]) + (f" and {len(uncovered) - 5} more" if len(uncovered) > 5 else "")
+        fix_txt = ("If your search included them, create the mzTab/mzIdentML again (Results ▸ Create). "
+                   if diann_reports else "Add result files that cover them. ")
+        check("block", "coverage", f"Not in your result files: {names}. A COMPLETE submission needs every raw file in "
+                                   "the mzTab or mzIdentML. " + fix_txt + "If not, untick these raw files in Data, or "
+                                   "set the result files to OTHER for a PARTIAL submission.", "results")
+    elif unknown and len(raw_runs) > 1:
+        check("warn", "coverage", "Could not read which runs " + ", ".join(f["name"] for f in unknown[:3]) + " refers to. "
+                                  "Make sure every raw file is in the results; PRIDE checks this.", "results")
+    known = set()
+    for f in standard:
+        known |= result_runs(f["path"]) or set()
+    extra = sorted(k for k in known if k not in raw_runs)
+    if raw and extra:
+        check("warn", "coverage", f"Your result files also refer to {len(extra)} run(s) that are not among the raw files "
+                                  f"(e.g. {extra[0]}). Add those raw files, or create the results again without them.",
+              "add_files")
     for f in res:
         inf = f.get("info") or {}
         if f.get("origin") == "generated" and inf.get("complete_ok") is False:
@@ -264,6 +371,10 @@ def plan(p: dict) -> dict:
             "acquisition": p.get("acquisition") or _guess_acq(p)}
 
 
+def _count(n: int, what: str) -> str:
+    return f"{n} {what} is" if n == 1 else f"{n} {what}s are"
+
+
 def _guess_acq(p: dict) -> str:
     for f in included(p, "RAW"):
         g = (f.get("info") or {}).get("acquisition_guess")
@@ -319,7 +430,9 @@ def px_lines(p: dict, paths: dict[str, str]) -> list[str]:
     out.append("FMH\tfile_id\tfile_type\tfile_path\tfile_mapping")
     for f in order:
         if f["type"] == "RESULT":
-            mapping = raw_peak
+            runs = result_runs(f["path"])
+            mapping = raw_peak if runs is None else \
+                [num[g["id"]] for g in order if g["type"] in ("RAW", "PEAK") and run_key(g["name"]) in runs] or raw_peak
         elif f["type"] == "SEARCH" and pl["submission_type"] != "COMPLETE":
             mapping = raw_only
         else:

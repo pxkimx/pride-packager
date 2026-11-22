@@ -7,7 +7,16 @@
 <meta name="author" content="Paul H. Kim, Ph.D.">
 <script>
 /* Light | Dark before first paint (no flash). Default: light. */
-(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})();
+/* Light | Dark, applied before the first paint. Toolbox Launcher, which frames this page, hands over its choice:
+   ?appearance=light|dark or a "toolbox-appearance" message. */
+(function(){var ok=function(v){return v==="light"||v==="dark"},save=function(v){try{localStorage.setItem("theme",v)}catch(e){}},t=null,q=null;
+ try{t=localStorage.getItem("theme");if(t&&t.charAt(0)==='"')t=JSON.parse(t)}catch(e){}
+ try{q=new URLSearchParams(location.search).get("appearance")}catch(e){}
+ if(ok(q)){t=q;save(q)}                        /* Toolbox Launcher opened this page with its own choice */
+ if(ok(t))document.documentElement.setAttribute("data-theme",t);
+ addEventListener("message",function(e){var m=e.data;     /* the launcher's switch flipped while this page is open */
+  if(m&&m.type==="toolbox-appearance"&&ok(m.appearance)){document.documentElement.setAttribute("data-theme",m.appearance);
+   save(m.appearance);dispatchEvent(new Event("themechange"))}})})();
 </script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b5cad'/><path d='M8 23V12M12 23V7M16 23V15M20 23V10M24 23V17' stroke='white' stroke-width='2.2' stroke-linecap='round'/><path d='M6 25.5h20' stroke='%23ffd479' stroke-width='1.6' stroke-linecap='round'/></svg>">
 <style>
@@ -218,6 +227,7 @@ const S={pid:null,p:null,step:"home",poll:null};
 function themeNow(){return document.documentElement.dataset.theme||"light"}
 function syncTheme(){$$("#themeSw button").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.t===themeNow())))}
 $$("#themeSw button").forEach(b=>b.onclick=()=>{document.documentElement.dataset.theme=b.dataset.t;try{localStorage.setItem("theme",b.dataset.t)}catch{}syncTheme()});
+window.addEventListener("themechange",syncTheme);
 window.addEventListener("storage",e=>{if(e.key==="theme"&&(e.newValue==="light"||e.newValue==="dark")){document.documentElement.dataset.theme=e.newValue;syncTheme()}});
 syncTheme();
 

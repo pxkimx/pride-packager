@@ -119,3 +119,54 @@ def test_rebuild_into_new_folder(env):
     shutil.rmtree(tmp / "one")
     b = package.build(J(), p, str(tmp / "two"))
     assert (tmp / "two" / "experimental_design").exists() and b["files"] >= 6
+
+
+def _mztab(path, runs):
+    lines = ["MTD\tmzTab-version\t1.0.0", "MTD\tmzTab-mode\tComplete"]
+    lines += [f"MTD\tms_run[{i}]-location\t" + (r if r == "null" else f"file://{r}") for i, r in enumerate(runs, 1)]
+    path.write_text("\n".join(lines + ["", "PSH\tsequence", "PSM\tPEPTIDEK"]) + "\n")
+    return path
+
+
+def test_complete_needs_every_raw_covered(env):
+    common, package, data, tmp = env
+    p = common.new_project("Test")
+    package.add_files(p, [str(data)])
+    fill(p)
+    package.add_files(p, [str(_mztab(tmp / "x.mzTab", ["My_Run_1.raw", "My Run 2.raw"]))])
+    pl = package.plan(p)
+    assert pl["submission_type"] == "COMPLETE" and pl["ready"]
+    late = data / "Late run.raw"                                        # added after the mzTab was made
+    late.write_bytes(b"\x01\xa1F\x00i\x00n\x00n" + os.urandom(4000))
+    package.add_files(p, [str(late)])
+    pl = package.plan(p)
+    cov = [c for c in pl["checks"] if c["key"] == "coverage"]
+    assert not pl["ready"] and cov and cov[0]["level"] == "block" and "Late run.raw" in cov[0]["text"]
+    assert any(a["id"] == "make_standard" for a in pl["actions"])       # offered again for the DIA-NN report
+    next(f for f in p["files"] if f["name"] == "Late run.raw")["include"] = False
+    assert package.plan(p)["ready"]
+
+
+def test_result_runs_mzid_and_mapping(env, tmp_path):
+    common, package, data, tmp = env
+    mzid = tmp / "a.mzid.gz"
+    import gzip
+    with gzip.open(mzid, "wt") as fh:
+        fh.write('<MzIdentML><SequenceCollection/><DataCollection><Inputs>\n<SpectraData id="sd1" '
+                 'location="file:///x/My_Run_1.mzML" name="My_Run_1.mzML">\n</SpectraData></Inputs>'
+                 '<AnalysisData/></DataCollection></MzIdentML>')
+    assert package.result_runs(mzid) == {"my_run_1"}
+    assert package.result_runs(_mztab(tmp / "n.mzTab", ["null"])) is None
+    assert package.run_key("mzml/My Run-1.mzML.gz") == package.run_key("My_Run_1.raw") == "my_run_1"
+    p = common.new_project("Test")
+    package.add_files(p, [str(data), str(_mztab(tmp / "one.mzTab", ["My_Run_1.raw"]))])
+    fill(p)
+    pl = package.plan(p)
+    assert [c for c in pl["checks"] if c["key"] == "coverage" and c["level"] == "block"]
+    res = next(f for f in p["files"] if f["name"] == "one.mzTab")
+    paths = {f["id"]: f"{f['type'].lower()}/{f['target']}" for f in package.included(p)}
+    px = package.px_lines(p, paths)
+    fme = {r[1]: r for r in (l.split("\t") for l in px if l.startswith("FME"))}
+    by_path = {r[3]: r[1] for r in fme.values()}
+    mapped = fme[by_path[paths[res["id"]]]][4].split(",")
+    assert mapped == [by_path["raw/My_Run_1.raw"]]                      # only the run it actually covers
