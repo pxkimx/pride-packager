@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 — Start command fix (2026-12-01)
+- **The Start command no longer restarts the app after you quit.** With `Start PRIDE Packager.command` (Terminal mode) the server
+  ran inside `exec … | tee`; `exec` in a pipeline does not replace the script, so when the server stopped the launcher
+  fell through into the double-click branch and started a second server. It now stops with the server. The
+  double-clicked app was not affected. (Same fix as Paper Reader 1.6.2 and BioCanvas 1.2.3.)
+
 ## 0.1.2 — COMPLETE needs every raw file covered (2026-11-22)
 - Fixed: a dataset was called COMPLETE when any mzTab was present, even if raw files added later were not in it.
   The app now reads which runs each mzTab (`ms_run[n]-location`) and mzIdentML (`SpectraData`) refers to and blocks
